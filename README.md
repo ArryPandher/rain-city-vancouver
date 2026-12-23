@@ -1,0 +1,45 @@
+# INLET
+
+A standalone Vancouver-inspired courier game for desktop Chrome and WebGL 2. Start on the suspension bridge, cross the inlet toward downtown, and follow the yellow markers. The clock starts at the first gate. Press G for unrestricted exploration.
+
+## Play
+
+Open the generated Inlet.html directly in Chrome. Building from this independent branch takes Node 22.12+ and npm.
+
+```sh
+npm ci
+npm run build
+open -a "Google Chrome" Inlet.html
+```
+
+For development run `npm run dev` on localhost port 5317. The offline file bundles all required assets. Cash, paint and teal drops persist when the browser allows local storage. A reload resets the active contract.
+
+| Input | Action |
+| --- | --- |
+| WASD or arrows | Drive or move on foot. S brakes then reverses |
+| Shift | Boost or sprint. Release to recharge |
+| Space | Handbrake |
+| F | Step out when stopped or enter nearby |
+| Mouse drag, C, Q | Look around, switch driving camera, hold rear view |
+| M or Escape | Pause with full map and controls |
+| G | Leave contract for free roam or re-enable it |
+| P | Cycle paint while parked for $500 |
+| R | Recover to a road with a four-second penalty during a run |
+| Enter | Next contract after a win or retry after a loss |
+| H, N | Toggle HUD or sound |
+
+## Runs
+
+1. **Last ferry** introduces the waterfront, Gastown and the downtown grid. Aim for the centre of each gate. Brake before a corner.
+2. **Cold storage** starts beside a pickup. Walk into the gold ring, return to the coupe, then open a 140 m gap on the patrol for an extra $500 on delivery. Getting boxed in at low speed for six seconds ends the run.
+3. **Northbound** takes both bridges and the stadium loop. The route covers about four kilometres. Save boost for long straights.
+
+The six teal map markers are optional on-foot pickups. Earn $500 apiece.
+
+## Verification
+
+`npm test` drives the three routes with simulated inputs and checks failure, recovery from a failed run, pursuit, the first approach and exit restrictions. `npm run smoke` after building uses installed Chrome and Playwright on macOS, disables network access and exercises the standalone build through the first checkpoint. Screenshots are written to opening.jpg and hood.jpg.
+
+This is a single-player vertical slice. The grid, terrain and landmarks are compressed artistic interpretations. Buildings are exterior scenery. Traffic follows fixed lanes, the patrol follows a recorded trail and pedestrians use nearby sidewalk loops. Collision covers road edges, buildings, park trunks and traffic with simplified shapes. Small props and pedestrians are decorative. No multiplayer, combat, phone controls or full city simulation.
+
+See [credits](CREDITS.md) for art and software attribution.

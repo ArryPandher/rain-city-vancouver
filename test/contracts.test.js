@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  jobs,
+  create,
+  step,
+  restart,
+  dist,
+  target,
+  angle,
+  interact,
+} from "../sim.js";
+import { path } from "../route.js";
+for (let job = 0; job < 3; job++)
+  test(jobs[job].name + " with steering and pedals", () => {
+    let s = create();
+    s.job = job;
+    restart(s);
+    let o = s.car;
+    if (job === 1) {
+      interact(s);
+      for (let i = 0; i < 130; i++)
+        step(s, { up: true, shift: true }, 1 / 120, -0.85);
+      for (let i = 0; i < 130; i++)
+        step(s, { up: true, shift: true }, 1 / 120, -0.85 + Math.PI);
+      interact(s);
+    }
+    let route = [],
+      p = { ...o };
+    for (let [x, z] of jobs[job].route.slice(s.stage)) {
+      let way = path(p, { x, z });
+      route.push(...way.map(([x, z]) => ({ x, z })));
+      p = { x, z };
+    }
+
+    for (
+      let i = 0;
+      i < 120 * 300 &&
+      route.length &&
+      s.phase !== "failed" &&
+      s.phase !== "won";
+      i++
+    ) {
+      let g = route[0],
+        d = dist(o, g);
+      if (d < 9) {
+        route.shift();
+        continue;
+      }
+      let delta = angle(
+          Math.atan2(g.x - o.x, o.z - g.z) - o.a - o.steer * 0.17,
+        ),
+        v = Math.min(
+          35,
+          Math.sqrt(d * 28 + 50),
+          Math.abs(delta) > 0.5 ? 8 : 40,
+        );
+      let k = {
+        up: o.v < v,
+        down: o.v > v + 1,
+        left: delta < -0.018,
+        right: delta > 0.018,
+      };
+      step(s, k, 1 / 120, 0);
+    }
+    assert.equal(s.phase, "won");
+    assert.ok(s.cash > 0);
+    if (job === 1) assert.ok(s.escaped);
+  });
+test("timeout, retry and earnings", () => {
+  const s = create();
+  s.cash = 500;
+  s.phase = "running";
+  s.clock = 0.002;
+  step(s, {}, 0.008, 0);
+  assert.equal(s.phase, "failed");
+  restart(s);
+  assert.equal(s.phase, "ready");
+  assert.equal(s.cash, 500);
+});
+test("patrol catches a stopped coupe and resets on retry", () => {
+  const s = create();
+  s.job = 1;
+  restart(s);
+  s.phase = "running";
+  s.stage = 1;
+  s.clock = 90;
+  for (let i = 0; i < 1600; i++) step(s, {}, 1 / 120, 0);
+  assert.ok(s.busted);
+  assert.equal(s.phase, "failed");
+  restart(s);
+  assert.equal(s.patrol, null);
+  assert.ok(!s.busted);
+});
+test("first bridge clears without steering", () => {
+  const s = create();
+  for (let i = 0; i < 1800 && s.phase === "ready"; i++)
+    step(s, { up: true }, 1 / 120, 0);
+  assert.equal(s.phase, "running");
+  assert.equal(s.damage, 0);
+});
+test("no exiting at speed or remotely reentering", () => {
+  let s = create();
+  s.car.v = 30;
+  interact(s);
+  assert.ok(!s.foot);
+  s.car.v = 0;
+  interact(s);
+  assert.ok(s.foot);
+  s.person.z -= 10;
+  interact(s);
+  assert.ok(s.foot);
+});
