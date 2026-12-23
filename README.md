@@ -71,3 +71,9 @@ The numeric row above the letters operates both sets of shortcuts. **1–3** are
 Press **Space** to hold or resume a shot. Switching windows also holds it. The final frame stays on screen until you press a shot key to replay or switch, or **Esc** to return to the game. For manual filming, use 1–3 and H to remove overlays.
 
 For video editing, `npm run build && npm run film` renders the offline game in headless desktop Chrome and pipes individual frames to FFmpeg with libx264. This overwrites the three local 1920 × 1080, 24 fps, H.264 clips in `views/`. It also saves a 24-second reel and Video-Credits.txt with the project art attribution. Playback in the game alone does not save a recording. The camera paths repeat, while fine details such as walking cycles and wheel rotation can vary.
+
+## Street activity
+
+The three camera moves use the gameplay traffic lanes and pedestrian paths. The bridge camera gradually brings the downtown buildings into focus. Commuter vehicles include taxis, sedans, vans and SUVs. Pedestrians walk or jog on the outer bridge paths, pass each other on the wharf and pause by the shops and clock. The outer bridge paths and opposite wharf are scenery for the crowd.
+
+These routes are staged for the eight-second shots. Vehicles follow lanes and pedestrians follow short loops. The character models repeat and the skyline is fictionalized. During longer free-roam sessions pedestrians and traffic can overlap, especially at intersections. The camera tests check car spacing along the two filmed roads and verify that leaving a shot restores your previous run.

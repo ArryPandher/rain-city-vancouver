@@ -58,3 +58,33 @@ for (let index = 0; index < 3; index++) {
     },
   );
 }
+
+test("Bridge and Water Street traffic keep clearance in every exported frame", () => {
+  const s = create(),
+    camera = new PerspectiveCamera(50, 16 / 9, 0.08, 4700);
+  for (const index of [0, 2]) {
+    const take = startTake(s, index);
+    const region =
+      index === 0
+        ? (t) => !t.axis && t.lane === 0 && t.z >= 180 && t.z <= 535
+        : (t) => t.axis && t.lane === -100 && t.x >= 184 && t.x <= 365;
+    const seen = new Set();
+    for (let frame = 0; frame < duration * 24; frame++) {
+      frameTake(take, s, camera, frame / 24);
+      const cars = s.traffic.filter(region);
+      for (const car of cars) if (car.style !== undefined) seen.add(car.style);
+      cars.push(s.car);
+      for (let i = 0; i < cars.length; i++)
+        for (const other of cars.slice(i + 1)) {
+          const x = Math.abs(cars[i].x - other.x),
+            z = Math.abs(cars[i].z - other.z);
+          assert.ok(
+            index === 0 ? x > 1.88 || z > 4.6 : x > 4.6 || z > 1.88,
+            "overlap at frame " + frame,
+          );
+        }
+    }
+    assert.ok(seen.size >= 4);
+    take.restore();
+  }
+});

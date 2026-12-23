@@ -88,6 +88,44 @@ export const jobs = [
     ],
   },
 ];
+// Extra north/south commuter traffic and east/west Water Street traffic.
+// The film uses the same vehicles and lane centres as the live simulation.
+function commuters() {
+  const streams = [
+    [0, -2.5, 486, 14, 1],
+    [0, -6.45, 446, 12, 2],
+    [0, -6.45, 385, 12, 3],
+    [0, -2.5, 351, 14, 0],
+    [0, -6.45, 292, 12, 1],
+    [0, -2.5, 258, 14, 5],
+    [0, 6.5, 484, 12, 4],
+    [0, 6.5, 421, 12, 0],
+    [0, 6.5, 310, 12, 3],
+    [1, -95, 201, 8, 3],
+    [1, -95, 166, 8, 0],
+    [1, -95, 120, 8, 4],
+    [1, -103, 268, 10, 1],
+    [1, -103, 312, 10, 5],
+    [1, -103, 351, 10, 3],
+    [1, -97.5, 248, 12, 2],
+    [1, -97.5, 277, 12, 4],
+  ];
+  return streams.map(([axis, cross, along, v, style]) => {
+    const lane = axis ? -100 : 0,
+      dir = Math.sign(cross - lane);
+    return {
+      axis,
+      lane,
+      dir,
+      along,
+      v,
+      style,
+      x: axis ? along : cross,
+      z: axis ? cross : along,
+      a: axis ? (dir * Math.PI) / 2 : dir < 0 ? Math.PI : 0,
+    };
+  });
+}
 export function create() {
   return {
     paint: 0,
@@ -130,7 +168,7 @@ export function create() {
         z: axis ? lane + dir * (i === 4 ? 6.5 : i % 3 ? 2.5 : 6.5) : along,
         a: axis ? (dir * Math.PI) / 2 : dir < 0 ? Math.PI : 0,
       };
-    }),
+    }).concat(commuters()),
   };
 }
 export const target = (s) => {

@@ -299,7 +299,23 @@ function returns(x, z, s, index) {
     let X = x - 28 + 14 * j,
       h = 15 + [3, 6, 0, 4, 0, 8, 2][(index * 2 + j) % 7],
       Z = z - 35 * s;
-    face(X, (h + 5) / 2, Z - 0.09 * s, 13.3, h - 5, -s, murals[2]);
+    face(
+      X,
+      (h + 5) / 2,
+      Z - 0.09 * s,
+      13.3,
+      h - 5,
+      -s,
+      murals[(j + index) % 3],
+    );
+    if (s < 0) {
+      box(iron, X, h + 0.43, Z - 5, 10.18, 1.02, 4.34);
+      box(0x6d6d71, X + 2.15, h + 1.25, Z - 5, 3.11, 1.55, 3);
+      for (let k = 0; k < 3; k++)
+        box(iron, X + 2.15, h + 0.84 + k * 0.39, Z - 3.47, 2.88, 0.165, 0.054);
+      if (j % 2 === 0)
+        beam(iron, [X - 3, h, Z - 3], [X - 3, h + 3.7, Z - 3], 0.56);
+    }
     face(X, 2.34, Z - 0.08 * s, 13.15, 3.76, -s, interiors[j % 2], 0xffffff, 6);
     face(X, 4.75, Z - 0.17 * s, 13.1, 0.96, -s, placards[(j + index) % 12]);
     for (let k = -6; k <= 6; k++)

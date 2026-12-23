@@ -131,6 +131,30 @@ export function terrace(scene, maple) {
       beam(white, [x, 10, -3.2], [x, 15, -3.2], 0.087);
     }
   }
+  // A cafe on the raised deck with shaded tables and a line of warm pendants.
+  const awning = new T.ConeGeometry(1.87, 0.56, 10);
+  const fabric = new T.MeshStandardMaterial({
+    roughness: 0.9,
+    side: T.DoubleSide,
+  });
+  const stool = new T.CylinderGeometry(0.32, 0.32, 0.097, 14);
+  const top = new T.CylinderGeometry(0.68, 0.68, 0.084, 24);
+  for (let x of [-23, -27, -31, -51, -55, -84, -92, -96]) {
+    const z = -6.6;
+    beam(slate, [x, 5.15, z], [x, 8.21, z], 0.063);
+    add(awning, fabric, x < -61 ? 0x36515b : 0xbd6946, x, 7.83, z, 1, 1, 1);
+    add(top, fabric, 0xac8966, x, 5.96, z, 1, 1, 1);
+    for (let side of [-1, 1]) {
+      const X = x + side * 0.93;
+      add(stool, fabric, 0x927353, X, 5.64, z, 1, 1, 1);
+      beam(slate, [X, 5.15, z], [X, 5.61, z], 0.085);
+      box(slate, X + side * 0.23, 5.91, z, 0.09, 0.47, 0.47);
+    }
+  }
+  for (let x = -120; x < 0; x += 3) {
+    beam(slate, [x, 9.03, -4.53], [x, 9.81, -4.53], 0.04);
+    sphere(0xffc984, x, 8.95, -4.53, 0.192, 0.212, 0.192, bulbs);
+  }
   flush(deck);
   scene.add(deck);
   for (let [x, z] of [

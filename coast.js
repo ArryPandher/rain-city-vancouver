@@ -25,7 +25,7 @@ export function coast(scene, env) {
   const blue = { value: 0 },
     fill = new T.HemisphereLight(0xd7e5ff, 0x857272, 0.78);
   const sunset = new T.Color(0xb4968b),
-    evening = new T.Color(0x677697);
+    evening = new T.Color(0x485772);
   scene.userData.trackSun = (o) => {
     const x = Math.round(o.x / 12) * 12,
       z = Math.round(o.z / 12) * 12;
@@ -36,7 +36,7 @@ export function coast(scene, env) {
     fill.intensity = 0.75 - 0.37 * dusk;
     scene.environmentIntensity = 0.57 - 0.41 * dusk;
     scene.fog.color.copy(sunset).lerp(evening, dusk);
-    scene.fog.density = 0.00124 + dusk * 0.0012;
+    scene.fog.density = 0.00106 + dusk * 0.00104;
     sun.position.set(x - 55.2, 41.1, z - 150);
     sun.target.position.set(x, 0, z);
   };

@@ -42,7 +42,9 @@ export function frameTake(take, s, camera, t) {
     camera.position.set(6.4 - 4.22 * u, 1.02 + 1.16 * u, z + 5.25 + 2.53 * u);
     camera.lookAt(2.03 + 0.4 * u, 1.31 + 0.34 * u, z - 1.9);
     lens = 43;
-    focus = camera.position.distanceTo({ x: 2.45, y: 0.79, z: z + 1 });
+    focus =
+      camera.position.distanceTo({ x: 2.45, y: 0.79, z: z + 1 }) *
+      (1 + 0.88 * u);
   } else if (take.index === 1) {
     // Track along the water. The near launch slips across the skyline.
     camera.position.set(-208 + 12 * u, 1.18 + 0.85 * u, 21.3);

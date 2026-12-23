@@ -67,7 +67,8 @@ void main(){
  // Thin-lens defocus scales with disparity. Reject foreground bleed at edges.
  if(focus>0.){
  float z=metric(v);
- float blur=clamp(abs(1./z-1./focus)*19.-.52,0.,7.);
+ float aperture=mix(19.,10.,smoothstep(7.,12.,focus));
+ float blur=clamp(abs(1./z-1./focus)*aperture-.52,0.,7.);
  if(blur>.28){
    vec3 sum=raw;
    float count=1.;

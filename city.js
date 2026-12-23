@@ -1,3 +1,4 @@
+import { highRise, profile, waterfrontTowers } from "./skyline.js";
 import { portals } from "./span.js";
 import { waterfront, bridgeDetail } from "./waterfront.js";
 import { oldBlock, waterStreet } from "./gastown.js";
@@ -166,6 +167,19 @@ function facade(mode) {
 }
 const faces = [0, 1, 2].map(facade);
 function tower(x, z, w, h, d, type) {
+  if (
+    z > -300 &&
+    [
+      [132, -233],
+      [267, -267],
+      [-322, -165],
+      [-236, -270],
+      [333, -142],
+      [232, -158],
+    ].some(([a, b]) => Math.abs(x - a) < 16 && Math.abs(z - b) < 17)
+  )
+    return;
+  if (h > 29 && type !== 1) return highRise(x, z, w, h, d);
   let c = [0x96d0d6, 0xffc9a0, 0xe4dbe0][type],
     trim = type === 1 ? 0x69483b : 0xa8afb0;
   box(c, x, h / 2 + 6, z, w, h, d, type === 0 ? curtain : faces[type]);
@@ -420,6 +434,8 @@ export function city(scene) {
   bridge(scene, 0);
   bridge(scene, 400);
   district();
+  profile();
+  waterfrontTowers();
   waterfront(scene);
   bridgeDetail(scene);
   harbour(scene);

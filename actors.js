@@ -1,8 +1,9 @@
+import { wardrobe, promenade } from "./promenade.js";
+import { vehicle } from "./fleet.js";
 import { paints } from "./extras.js";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
 import { texture, flare, pi, rand } from "./geometry.js";
 import { dist, blocks, obstacles } from "./sim.js";
 const shadowMap = texture(128, 128, (c) => {
@@ -197,7 +198,7 @@ function carModel(model) {
     },
   };
 }
-function human(source, color) {
+function human(source, color, index) {
   let root = clone(source.scene),
     mixer = new T.AnimationMixer(root),
     state;
@@ -209,14 +210,33 @@ function human(source, color) {
       );
     }
   });
+  const faceParts = [],
+    opaque = [];
+  if (index !== undefined) {
+    wardrobe(root, index);
+    root.traverse((m) => {
+      if (!m.isMesh) return;
+      if (
+        /^(Teeth|Tongue|Iris|Eye|Eyebrow|Eyelash|Cornea)$/.test(m.material.name)
+      )
+        faceParts.push(m);
+      if (!m.material.transparent && !m.material.isMeshBasicMaterial)
+        opaque.push(m);
+    });
+  }
   let group = new T.Group();
   group.add(root);
   shadow(group, 1.07, 0.83);
   group.children.at(-1).material.opacity = 0.48;
-  let clips = source.animations.slice(0, 3).map((c) => mixer.clipAction(c));
+  let clips = source.animations.slice(0, 6).map((c) => mixer.clipAction(c));
+  let lastWalker;
   return {
     group,
-    update(o, dt, anim) {
+    update(o, dt, anim, filming = false) {
+      // Keep faces and cast shadows for close-ups. Contact shadows stay on
+      // the pavement at every range, including across the harbour.
+      for (const m of faceParts) m.visible = filming || o.distance < 13;
+      for (const m of opaque) m.castShadow = filming || o.distance < 23;
       let sidewalk =
         Math.abs(o.x - Math.round(o.x / 100) * 100) > 9.5 &&
         Math.abs(o.z - Math.round(o.z / 100) * 100) > 9.5 &&
@@ -227,54 +247,44 @@ function human(source, color) {
         o.z,
       );
       group.rotation.y = pi - o.a;
+      if (index !== undefined && (o !== lastWalker || dt === 0)) {
+        mixer.stopAllAction();
+        clips[anim].reset().setEffectiveWeight(1).play();
+        clips[anim].time =
+          (o.phase ?? o.offset * 0.127) % clips[anim].getClip().duration;
+        state = anim;
+        lastWalker = o;
+      }
       if (state !== anim) {
         if (state !== undefined) clips[state].fadeOut(0.16);
         clips[anim].reset().fadeIn(0.16).play();
+        if (o.phase)
+          clips[anim].time = o.phase % clips[anim].getClip().duration;
         state = anim;
       }
+      clips[anim].timeScale = o.rate || 1;
       mixer.update(dt);
     },
   };
-}
-function trafficMesh(color) {
-  let parts = [];
-  function part(c, x, y, z, w, h, d, r = 0.05) {
-    let g = new RoundedBoxGeometry(w, h, d, 1, r).translate(x, y, z);
-    let colors = new Float32Array(g.attributes.position.count * 3),
-      rgb = new T.Color(c);
-    for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
-    g.setAttribute("color", new T.BufferAttribute(colors, 3));
-    parts.push(g);
-  }
-  part(color, 0, 0.62, 0, 1.84, 0.82, 4.38, 0.21);
-  part(0x253345, 0, 1.1, 0.12, 1.67, 0.79, 2.7, 0.36);
-  part(color, 0, 1.47, 0.18, 1.46, 0.09, 2);
-  part(0x161821, 0, 0.4, -2.16, 1.47, 0.24, 0.11);
-  for (let s of [-1, 1]) {
-    part(0xff2020, s * 0.59, 0.79, 2.17, 0.5, 0.155, 0.09);
-    part(0xfff7d7, s * 0.59, 0.79, -2.17, 0.5, 0.155, 0.09);
-    for (let z of [-1.42, 1.42]) {
-      part(0x14151a, s * 0.85, 0.35, z, 0.25, 0.69, 0.69, 0.12);
-      part(0x93939a, s * 0.971, 0.35, z, 0.034, 0.4, 0.4);
-    }
-  }
-  return new T.Mesh(
-    mergeGeometries(parts),
-    new T.MeshStandardMaterial({
-      vertexColors: true,
-      metalness: 0.33,
-      roughness: 0.34,
-    }),
-  );
 }
 export function actors(scene, s, model, male, female) {
   const main = carModel(model.scene),
     hero = human(male, 0x282636);
   scene.add(main.car, hero.group);
-  const types = [
-    0xb72c19, 0x233349, 0xaaaaa4, 0xf7a833, 0x262630, 0x396e68,
-  ].map(trafficMesh);
-  const patrol = trafficMesh(0x161e28);
+  const fleet = [
+    [0x34434e, "sedan"],
+    [0xd4d7d3, "suv"],
+    [0x939590, "van"],
+    [0xffb21c, "taxi"],
+    [0x162431, "suv"],
+    [0x782e25, "sedan"],
+  ];
+  const types = fleet.map(([color, kind]) => {
+    const m = vehicle(color, kind);
+    shadow(m, 3.52, 6.6);
+    return m;
+  });
+  const patrol = vehicle(0x161e28);
   scene.add(patrol);
   const flash = [-1, 1].map((side) => {
     let light = new T.Mesh(
@@ -302,7 +312,9 @@ export function actors(scene, s, model, male, female) {
     [243, -108.46, 0xebd4bf],
     [277, -108.46, 0x3a2624],
   ]) {
-    const car = coupe(c);
+    const car =
+      x === 234 ? coupe(c) : vehicle(c, x === 261 ? "van" : "suv", true);
+    if (x !== 234) shadow(car, 3.5, 6.2);
     car.position.set(x, 0.018, z);
     car.rotation.y = z > -100 ? -pi / 2 : pi / 2;
     obstacles.push([x, z, 2.14, 0.91]);
@@ -312,17 +324,23 @@ export function actors(scene, s, model, male, female) {
     let m =
       i === 22 || i === 4
         ? coupe(i === 22 ? 0x526373 : 0xcfc4bf)
-        : types[i % 6].clone();
+        : types[t.style ?? i % 6].clone();
     if (i === 22 || i === 4)
       for (const side of [-1, 1])
         flare(m, 0.54 * side, 0.6, -2.25, 1.32, 0xffddae);
+    m.userData.axles = m.children.filter((node) => node.name === "rolling");
     scene.add(m);
     return m;
   });
-  const crowd = Array.from({ length: 16 }, (_, i) => {
+  const paths = promenade(scene);
+  const crowd = Array.from({ length: 24 }, (_, i) => {
     let npc = human(
       i % 2 ? male : female,
-      [0xc27d58, 0x244866, 0xa95761, 0x859990, 0xe1c294][i % 5],
+      [
+        0xbb5833, 0x1f3446, 0xd7cba9, 0x483745, 0x35584c, 0x857974, 0xe1a531,
+        0x853441, 0x394252, 0x7397a4, 0x20282f,
+      ][i % 11],
+      i,
     );
     scene.add(npc.group);
     return npc;
@@ -348,6 +366,10 @@ export function actors(scene, s, model, male, female) {
       offset: i * 33.2 + 18,
       v: 1.17 + (i % 4) * 0.11,
     });
+  walkers = walkers.filter(
+    (w) => !(w.origin === 250 && Math.abs(w.z + 100) < 14),
+  );
+  walkers.push(...paths);
   return (dt, k) => {
     main.update(s.car, dt, k, s.elapsed);
     model.scene
@@ -368,16 +390,35 @@ export function actors(scene, s, model, male, female) {
     cars.forEach((m, i) => {
       let t = s.traffic[i];
       m.visible = dist(o, t) < 245;
+      if (!m.visible) return;
+      for (const axle of m.userData.axles)
+        axle.rotation.x = ((t.axis ? t.x : -t.z) * t.dir) / -0.35;
       m.position.set(t.x, 0, t.z);
       m.rotation.y = -t.a;
     });
+    if (s.filming && dt === 0) {
+      for (const npc of crowd) {
+        npc.walker = null;
+        npc.group.visible = false;
+      }
+    }
     for (let w of walkers) {
+      if (w.y !== undefined) {
+        w.locate?.(s.elapsed);
+        w.distance = dist(w, o) + (w.priority || 0);
+        continue;
+      }
+      w.rate = w.v / 1.34;
       let d = (s.elapsed * w.v + w.offset) % 136;
       w.x = w.origin + 34 - Math.abs(d - 68);
       w.a = d < 68 ? pi / 2 : -pi / 2;
-      w.distance = dist(w, o);
+      w.distance = dist(w, o) + (s.filming ? 56 : 0);
     }
-    walkers.sort((a, b) => a.distance - b.distance);
+    walkers.sort(
+      (a, b) =>
+        a.distance - b.distance ||
+        (a.phase ?? a.offset) - (b.phase ?? b.offset),
+    );
     const nearby = walkers
       .slice(0, crowd.length)
       .filter((w) => w.distance < 78);
@@ -391,8 +432,8 @@ export function actors(scene, s, model, male, female) {
         crowd.find((n) => n.walker === w) || crowd.find((n) => !n.walker);
       npc.walker = w;
       npc.group.visible = true;
-      npc.update(w, dt, 1);
-      npc.group.position.y = 0.15;
+      npc.update(w, dt, w.anim ?? 1, s.filming);
+      npc.group.position.y = w.y ?? (w.z > 0 ? 0.106 : 0.15);
     }
   };
 }

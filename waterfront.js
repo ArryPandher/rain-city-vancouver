@@ -79,6 +79,19 @@ export function waterfront(scene) {
     box(iron, x, 2.08, 40.1, 0.047, 0.63, 0.063);
     box(0xffc586, x, 1.41, 38.79, 1.74, 0.041, 0.04, lit);
   }
+  // Dock access ladders, hazard paint and shore power boxes.
+  for (let x = -268; x < -28; x += 17) {
+    for (const k of [-0.26, 0.26]) {
+      beam(0xe7aa37, [x + k, 0.03, 38.17], [x + k, 1.85, 38.17], 0.058);
+      beam(0xe7aa37, [x + k, 1.84, 38.17], [x + k, 1.84, 38.74], 0.062);
+      beam(0xe7aa37, [x + k, 1.84, 38.74], [x + k, 1.39, 38.74], 0.059);
+    }
+    for (let y = 0.19; y < 1.45; y += 0.276)
+      beam(0xba8941, [x - 0.26, y, 38.17], [x + 0.26, y, 38.17], 0.048);
+    box(0x4a5660, x - 1.75, 1.89, 39.14, 0.56, 0.94, 0.29);
+    box(0xd9d4bd, x - 1.75, 1.98, 38.98, 0.46, 0.53, 0.025);
+    box(0xbd4524, x - 1.75, 2.16, 38.962, 0.29, 0.063, 0.018);
+  }
   const letters = texture(2048, 190, (c) => {
     c.fillStyle = "#f9f1dc";
     c.textAlign = "center";
