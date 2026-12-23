@@ -182,6 +182,11 @@ function trafficMesh(color) {
     }),
   );
 }
+function pavement(x, z) {
+  if (z > 9.45) return 0.13;
+  const gap = (a) => Math.abs(a - 100 * Math.round(a / 100));
+  return z < 0 && gap(x) > 9.5 && gap(z) > 9.5 ? 0.13 : 0;
+}
 export function actors(scene, s, model, male, female) {
   const main = carModel(model.scene),
     hero = human(male, 0x282636);
@@ -225,6 +230,28 @@ export function actors(scene, s, model, male, female) {
       })),
     ),
   );
+  for (let x = -550; x <= 550; x += 100) {
+    for (let i = 0; i < 3; i++)
+      walkers.push({
+        x,
+        z: 12.7 + i * 0.51,
+        origin: x,
+        offset: i * 45 + rand() * 9,
+        v: 1.17 + i * 0.2,
+      });
+  }
+  for (let z of [-50, -150])
+    for (let x of [388.9, 411.4]) {
+      for (let i = 0; i < 3; i++)
+        walkers.push({
+          x,
+          z,
+          vertical: true,
+          origin: z,
+          offset: i * 48 + rand() * 11,
+          v: 1.13 + i * 0.21,
+        });
+    }
   return (dt, k) => {
     main.update(s.car, dt, k);
     model.scene
@@ -241,6 +268,9 @@ export function actors(scene, s, model, male, female) {
     hero.group.visible = s.foot;
     if (s.foot)
       hero.update(s.person, dt, s.person.moving ? (s.person.run ? 2 : 1) : 0);
+    if (s.foot)
+      hero.group.position.y = 0.035 + pavement(s.person.x, s.person.z);
+    main.car.position.y = 0.03 + pavement(s.car.x, s.car.z);
     let o = s.foot ? s.person : s.car;
     cars.forEach((m, i) => {
       let t = s.traffic[i];
@@ -250,8 +280,8 @@ export function actors(scene, s, model, male, female) {
     });
     for (let w of walkers) {
       let d = (s.elapsed * w.v + w.offset) % 136;
-      w.x = w.origin + 34 - Math.abs(d - 68);
-      w.a = d < 68 ? pi / 2 : -pi / 2;
+      w[w.vertical ? "z" : "x"] = w.origin + 34 - Math.abs(d - 68);
+      w.a = w.vertical ? (d < 68 ? pi : 0) : d < 68 ? pi / 2 : -pi / 2;
       w.distance = dist(w, o);
     }
     walkers.sort((a, b) => a.distance - b.distance);

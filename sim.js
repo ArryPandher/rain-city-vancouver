@@ -5,24 +5,27 @@ export const roads = [],
   blocks = [],
   obstacles = [];
 export const scenes = [
-  {name:"Queens Quay",x:-566,z:5,a:Math.PI/2},
-  {name:"King Street",x:-362,z:-293.5,a:Math.PI/2},
-  {name:"Distillery District",x:402,z:-18,a:0},
+  { name: "Queens Quay", x: -566, z: 5, a: Math.PI / 2 },
+  { name: "King Street", x: -362, z: -293.5, a: Math.PI / 2 },
+  { name: "Distillery District", x: 402, z: -18, a: 0 },
 ];
-for(let z=-600;z<=0;z+=100)roads.push([-600,z,600,z]);
-for(let x=-600;x<=600;x+=100){
- roads.push([x,-600,x,0]);
- if(x===600)continue;
- for(let z=-600;z<0;z+=100){
-  const X=x+50,Z=z+50;
-  const park=Z===-50 && X<=-150 || X===150 && Z===-450;
-  const mill=X>=350&&X<500&&Z>=-150;
-  blocks.push({x:X,z:Z,park,mill});
-  if(!park)obstacles.push([X,Z,35,35]);
- }
+for (let z = -600; z <= 0; z += 100) roads.push([-600, z, 600, z]);
+for (let x = -600; x <= 600; x += 100) {
+  roads.push([x, -600, x, 0]);
+  if (x === 600) continue;
+  for (let z = -600; z < 0; z += 100) {
+    const X = x + 50,
+      Z = z + 50;
+    const park = (Z === -50 && X <= -150) || (X === 150 && Z === -450);
+    const mill = X >= 350 && X < 500 && Z >= -150;
+    blocks.push({ x: X, z: Z, park, mill });
+    if (!park) obstacles.push([X, Z, 35, 35]);
+  }
 }
-obstacles.push([-250,-53,38,35],[-150,-58,16,16]);
-export function land(x,z,r=0){return Math.abs(x)<=614-r&&z>=-614+r&&z<=18-r}
+obstacles.push([-250, -53, 38, 35], [-150, -58, 16, 16]);
+export function land(x, z, r = 0) {
+  return Math.abs(x) <= 614 - r && z >= -614 + r && z <= 18 - r;
+}
 export function clear(x, z, r) {
   if (!land(x, z, r)) return false;
   return !obstacles.some(
@@ -30,16 +33,55 @@ export function clear(x, z, r) {
   );
 }
 export const jobs = [
- {name:"Breakwater",tip:"Drive east along Queens Quay",limit:128,
- route:[[-320,5],[0,0],[100,0],[100,-293.5],[300,-293.5],[300,-100],[500,-100],[500,0]]},
- {name:"The night negative",tip:"Exit with F and collect the film",limit:144,
- route:[[-362,-287.5],[0,-293.5],[200,-293.5],[200,-500],[-200,-500],[-200,-100],[-400,-100],[-400,0]]},
- {name:"Last call",tip:"Race north through the mills",limit:155,
- route:[[402,-155],[400,-400],[0,-400],[-400,-400],[-400,-200],[0,-200],[0,0],[400,0]]}
+  {
+    name: "Breakwater",
+    tip: "Drive east along Queens Quay",
+    limit: 128,
+    route: [
+      [-320, 5],
+      [0, 0],
+      [100, 0],
+      [100, -293.5],
+      [300, -293.5],
+      [300, -100],
+      [500, -100],
+      [500, 0],
+    ],
+  },
+  {
+    name: "The night negative",
+    tip: "Exit with F and collect the film",
+    limit: 144,
+    route: [
+      [-362, -287.5],
+      [0, -293.5],
+      [200, -293.5],
+      [200, -500],
+      [-200, -500],
+      [-200, -100],
+      [-400, -100],
+      [-400, 0],
+    ],
+  },
+  {
+    name: "Last call",
+    tip: "Hit gates at 100 km/h for extra time",
+    limit: 108,
+    route: [
+      [402, -155],
+      [400, -400],
+      [0, -400],
+      [-400, -400],
+      [-400, -200],
+      [0, -200],
+      [0, 0],
+      [400, 0],
+    ],
+  },
 ];
-export function jump(s,job){
- s.job=job;
- restart(s);
+export function jump(s, job) {
+  s.job = job;
+  restart(s);
 }
 export function create() {
   return {
@@ -56,20 +98,44 @@ export function create() {
     clock: 0,
     phase: "ready",
     boost: 1,
+    streak: 0,
+    split: 0,
+    records: [0, 0, 0],
     damage: 0,
     cash: 0,
     notice: "",
     duration: 0,
     impact: 0,
     elapsed: 0,
-    trams: [-326, 158, 492, -74].map((x,i)=>({x,z:i%2?-297.9:-302.1,dir:i%2?1:-1,axis:1,v:7.4})),
-    traffic: Array.from({length:76},(_,i)=>{
-      const axis=i%2, dir=i%4<2?1:-1;
-      const lane=axis?((i%7)-6)*100:((i%13)-6)*100;
-      const side=dir*(axis && (lane===-300||lane===0) ? 6.6 : i%3?2.6:6.5);
-      const along=axis?((i*181)%1180)-590:((i*137)%570)-585;
-      return {axis,dir,lane,along,v:8+i%8,x:axis?along:lane+side,z:axis?lane+side:along,a:axis?dir*Math.PI/2:dir<0?Math.PI:0};
-    }).filter(t=> t.axis ? t.lane!==0 && t.lane!==-100 : t.lane!==400 && t.lane!==-500),
+    trams: [-319, 158, 492, -74].map((x, i) => ({
+      x,
+      z: i % 2 ? -297.9 : -302.1,
+      dir: i % 2 ? 1 : -1,
+      axis: 1,
+      v: 7.4,
+    })),
+    traffic: Array.from({ length: 76 }, (_, i) => {
+      const axis = i % 2,
+        dir = i % 4 < 2 ? 1 : -1;
+      const lane = axis ? ((i % 7) - 6) * 100 : ((i % 13) - 6) * 100;
+      const side =
+        dir * (axis && (lane === -300 || lane === 0) ? 6.6 : i % 3 ? 2.6 : 6.5);
+      const along = axis ? ((i * 181) % 1180) - 590 : ((i * 137) % 570) - 585;
+      return {
+        axis,
+        dir,
+        lane,
+        along,
+        v: 8 + (i % 8),
+        x: axis ? along : lane + side,
+        z: axis ? lane + side : along,
+        a: axis ? (dir * Math.PI) / 2 : dir < 0 ? Math.PI : 0,
+      };
+    }).filter((t) =>
+      t.axis
+        ? (t.lane !== 0 || t.dir === -1) && t.lane !== -100
+        : t.lane !== 400 && t.lane !== -500,
+    ),
   };
 }
 export const target = (s) => {
@@ -91,7 +157,7 @@ export function interact(s) {
     for (const d of [1.7, -1.7, 2.8, -2.8]) {
       let x = c.x + d * Math.cos(c.a),
         z = c.z + d * Math.sin(c.a);
-      if (clear(x, z, 0.38)) {
+      if (clear(x, z, 0.38) && !hitsTram(s, { x, z }, 0.38, 0.38)) {
         Object.assign(p, { x, z, a: c.a });
         s.foot = true;
         c.v = c.slip = 0;
@@ -107,6 +173,7 @@ export function recover(s) {
     next;
   for (const [x, z, X, Z] of roads) {
     let point = { x: clamp(c.x, x, X), z: clamp(c.z, z, Z) };
+    if (hitsTram(s, point, 2, 2)) point.z = -293.5;
     if (dist(c, point) < best) {
       best = dist(c, point);
       next = {
@@ -124,15 +191,29 @@ export function recover(s) {
   }
   Object.assign(c, next, { v: 0, steer: 0, slip: 0 });
   s.foot = false;
-  if (s.phase === "running") s.clock -= 4;
+  if (s.phase === "running") {
+    s.clock -= 4;
+    s.split += 4;
+  }
   tell(s, s.phase === "running" ? "Recovered   −4 s" : "Back on the road");
 }
 export function restart(s) {
-  const { cash, job, paint, found } = s;
-  Object.assign(s, create(), { cash, job, paint, found });
-  Object.assign(s.car,scenes[job]);
-  for(const t of s.traffic)if(dist(t,s.car)<28){t.along-=86;if(t.axis)t.x=t.along;else t.z=t.along;}
-  s.paused=s.hidden=s.boosting=false;
+  const { cash, job, paint, found, records } = s;
+  Object.assign(s, create(), { cash, job, paint, found, records });
+  Object.assign(s.car, scenes[job]);
+  for (const t of s.traffic)
+    if (dist(t, s.car) < 28) {
+      t.along -= 86;
+      if (t.axis) t.x = t.along;
+      else t.z = t.along;
+    }
+  s.paused = s.hidden = s.boosting = false;
+}
+function overlaps(t, o, w, h, x = t.x) {
+  return Math.abs(o.x - x) < 13.4 + w && Math.abs(o.z - t.z) < 1.3 + h;
+}
+function hitsTram(s, o, w, h) {
+  return s.trams.some((t) => overlaps(t, o, w, h));
 }
 function move(o, dx, dz, r) {
   let hit = false;
@@ -178,11 +259,18 @@ export function step(s, k, dt, yaw) {
         v = (k.shift ? 7 : 2.2) * dt;
       p.a += angle(a - p.a) * Math.min(1, dt * 13);
       let future = { x: p.x + v * Math.sin(a), z: p.z - v * Math.cos(a) };
-      if (dist(c, future) > 1.45 || dist(c, future) > dist(c, p))
+      const startX = p.x,
+        startZ = p.z;
+      if (
+        !hitsTram(s, future, 0.36, 0.36) &&
+        (dist(c, future) > 1.45 || dist(c, future) > dist(c, p))
+      )
         move(p, v * Math.sin(a), -v * Math.cos(a), 0.36);
+      p.moving = p.x !== startX || p.z !== startZ;
     }
   } else {
-    const speed = Math.abs(c.v);
+    const speed = Math.abs(c.v),
+      prevAngle = c.a;
     c.steer += (turn - c.steer) * dt * 7.8;
     c.v +=
       dt *
@@ -207,7 +295,14 @@ export function step(s, k, dt, yaw) {
     c.slip += (-spin * c.v - c.slip * (k.brake ? 2.8 : 9)) * dt;
     const dx = (Math.sin(c.a) * c.v + Math.cos(c.a) * c.slip) * dt,
       dz = (-Math.cos(c.a) * c.v + Math.sin(c.a) * c.slip) * dt;
-    if (move(c, dx, dz, 1.32)) crash(s, speed);
+    const tramHit = hitsTram(
+      s,
+      { x: c.x + dx, z: c.z + dz },
+      0.92 + Math.abs(Math.sin(c.a)),
+      0.92 + Math.abs(Math.cos(c.a)),
+    );
+    if (tramHit) c.a = prevAngle;
+    if (tramHit || move(c, dx, dz, 1.32)) crash(s, speed + (tramHit ? 6 : 0));
   }
   for (const t of s.traffic) {
     let before = t.along;
@@ -230,13 +325,18 @@ export function step(s, k, dt, yaw) {
         crash(s, Math.abs(c.v) + 5);
     }
   }
-  for(const t of s.trams){
-    const next=t.x+dt*t.dir*t.v;
-    const blocked=(o,w,h)=>Math.abs(o.x-next)<13+w&&Math.abs(o.z-t.z)<1.28+h;
-    if(blocked(c,1+Math.abs(Math.sin(c.a)),1+Math.abs(Math.cos(c.a)))){
-      if(!s.foot && Math.abs(c.v)>2 && ((t.x-c.x)*Math.sin(c.a)-(t.z-c.z)*Math.cos(c.a))*c.v>0)crash(s,Math.abs(c.v)+6);
-    }else if(!s.foot||!blocked(p,.36,.36)){
-      t.x=next>630?-630:next< -630?630:next;
+  for (const t of s.trams) {
+    const next = t.x + dt * t.dir * t.v;
+    const blocked = (o, w, h) => overlaps(t, o, w, h, next);
+    if (
+      !blocked(
+        c,
+        0.92 + Math.abs(Math.sin(c.a)),
+        0.92 + Math.abs(Math.cos(c.a)),
+      ) &&
+      (!s.foot || !blocked(p, 0.36, 0.36))
+    ) {
+      t.x = next > 630 ? -630 : next < -630 ? 630 : next;
     }
   }
   pursuit(s, dt);
@@ -246,6 +346,7 @@ export function step(s, k, dt, yaw) {
     pickup = s.job === 1 && !s.stage;
   if (s.phase === "running") {
     s.clock -= dt;
+    s.split += dt;
     if (s.clock <= 0 || s.damage >= 100) {
       s.phase = "failed";
       s.patrol = null;
@@ -256,10 +357,30 @@ export function step(s, k, dt, yaw) {
   if (pickup ? !s.foot || dist(p, g) > 3.5 : s.foot || dist(c, g) > 12) return;
   if (!s.stage) {
     s.phase = "running";
+    s.streak = s.split = 0;
     s.clock = job.limit;
     s.damage = 0;
   }
+  let bonus = "";
+  if (s.job === 2) {
+    if (c.v * 3.6 >= 100) {
+      s.streak++;
+      let seconds = Math.min(7, 3 + s.streak);
+      s.clock += seconds;
+      s.boost = Math.min(1, s.boost + 0.3);
+      bonus = "Speed streak ×" + s.streak + "   /   +" + seconds + " s";
+    } else s.streak = 0;
+  }
   if (s.stage === job.route.length - 1) {
+    const best = s.records[s.job];
+    if (!best || s.split < best) s.records[s.job] = s.split;
+    tell(
+      s,
+      (!best || s.split < best ? "New best   /   " : "Finish   /   ") +
+        s.split.toFixed(2) +
+        " s",
+      5,
+    );
     s.phase = "won";
     s.patrol = null;
     s.reward =
@@ -271,11 +392,12 @@ export function step(s, k, dt, yaw) {
     s.damage = Math.max(0, s.damage - 4);
     tell(
       s,
-      pickup
-        ? "Film secured  /  Return to the coupe"
-        : s.stage === 1
-          ? "On the clock"
-          : "+  Checkpoint",
+      bonus ||
+        (pickup
+          ? "Film secured  /  Return to the coupe"
+          : s.stage === 1
+            ? "On the clock"
+            : "+  Checkpoint"),
       1.15,
     );
   }
@@ -292,7 +414,14 @@ function pursuit(s, dt) {
   )
     return;
   if (!s.patrol) {
-    s.patrol = { x: -392, z: -293.5, a: Math.PI/2, v: 0, trail: [], caught: 0 };
+    s.patrol = {
+      x: -392,
+      z: -293.5,
+      a: Math.PI / 2,
+      v: 0,
+      trail: [],
+      caught: 0,
+    };
     tell(s, "Patrol behind you  /  Pull 140 m ahead", 3);
   }
   const p = s.patrol,
@@ -329,3 +458,12 @@ function pursuit(s, dt) {
     tell(s, "Patrol lost   + $500");
   }
 }
+
+export const caches = [
+  { x: -142, z: -34, name: "CN Tower" },
+  { x: -249, z: -13, name: "Dome" },
+  { x: 12, z: -324, name: "Bay Street" },
+  { x: 388, z: -74, name: "Distillery" },
+  { x: -424, z: 15, name: "Marina" },
+  { x: 144, z: -465, name: "City Hall" },
+];

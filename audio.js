@@ -9,7 +9,8 @@ export function sound() {
     rpm,
     muted = false,
     last = "",
-    impact = 0;
+    impact = 0,
+    bell = 0;
   function tone(freq, duration = 0.24, type = "sine", level = 0.12) {
     let voice = ctx.createOscillator(),
       vol = ctx.createGain();
@@ -91,6 +92,21 @@ export function sound() {
       );
       if (s.impact > impact) tone(60, 0.34, "triangle", 0.7);
       impact = s.impact;
+      const o = s.foot ? s.person : s.car;
+      if (
+        !s.paused &&
+        t > bell &&
+        s.trams.some(
+          (tram) =>
+            Math.abs(o.z - tram.z) < 18 &&
+            (o.x - tram.x) * tram.dir > 14 &&
+            (o.x - tram.x) * tram.dir < 28,
+        )
+      ) {
+        bell = t + 5;
+        tone(933, 0.77, "sine", 0.083);
+        tone(1396, 0.66, "sine", 0.044);
+      }
       let key = s.phase + s.stage;
       if (last && key !== last) {
         tone(s.phase === "failed" ? 165 : 660);

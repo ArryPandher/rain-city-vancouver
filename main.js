@@ -5,7 +5,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import {
-  create, jump,
+  create,
+  jump,
   step,
   angle,
   interact,
@@ -44,8 +45,8 @@ async function boot() {
     ),
   ]);
   coast(scene, env);
-  const animateCity=city(scene,s);
-  jump(s,["#king","#mills"].indexOf(location.hash)+1);
+  const animateCity = city(scene, s);
+  jump(s, ["#king", "#mills"].indexOf(location.hash) + 1);
   const effects = extras(scene, s),
     update = actors(scene, s, ...models),
     hud = ui(s, scene);
@@ -73,11 +74,11 @@ async function boot() {
   onkeydown = (e) => {
     if (e.repeat) return;
     hud.audio();
-    if(/^Digit[123]$/.test(e.code)){
-      jump(s,Number(e.code.slice(-1))-1);
-      yaw=s.car.a;
-      view=pitch=offset=0;
-      drag=false;
+    if (/^Digit[123]$/.test(e.code)) {
+      jump(s, Number(e.code.slice(-1)) - 1);
+      yaw = s.car.a;
+      view = pitch = offset = 0;
+      drag = false;
       return;
     }
     if (e.code === "Escape" || e.code === "KeyM") {
@@ -103,10 +104,12 @@ async function boot() {
       if (s.phase === "won") {
         s.job = (s.job + 1) % 3;
         restart(s);
-        yaw=s.car.a; offset=pitch=0;
+        yaw = s.car.a;
+        offset = pitch = 0;
       } else if (s.phase === "failed") {
         restart(s);
-        yaw=s.car.a; offset=pitch=0;
+        yaw = s.car.a;
+        offset = pitch = 0;
       }
     }
     if (bindings[e.code]) k[bindings[e.code]] = true;
@@ -151,9 +154,9 @@ async function boot() {
         }
       }
       let a = yaw + offset + (k.look ? Math.PI : 0),
-        d = s.foot ? 3.5 : [7.18, 10.5, -0.97][view],
+        d = s.foot ? 4.18 : [7.18, 10.5, -0.97][view],
         h = s.foot ? 1.28 : view === 2 ? 1.43 : 0.84;
-      let elev = (s.foot ? 0.18 : [0.172, 0.30, 0.12][view]) + pitch;
+      let elev = (s.foot ? 0.18 : [0.172, 0.3, 0.12][view]) + pitch;
       let dx = -Math.sin(a) * Math.cos(elev),
         dz = Math.cos(a) * Math.cos(elev);
       for (let r = 0.35; r < d; r += 0.25)

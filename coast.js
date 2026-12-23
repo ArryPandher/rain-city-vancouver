@@ -73,7 +73,7 @@ export function coast(scene, env) {
  vec2 brick=p*vec2(4.,7.);
  brick.x+=.5*mod(floor(brick.y),2.);
  float shade=fract(sin(dot(floor(brick),vec2(17.12,53.93)))*434.1);
- vec2 joint=smoothstep(vec2(.0),fwidth(brick)+.065,abs(fract(brick)-.5));
+
  float seam=1.-smoothstep(.40,.495,max(abs(fract(brick.x)-.5),abs(fract(brick.y)-.5)));
  c=mix(c*.76,c*.59+a*vec3(.43,.19,.105)*(.56+shade*.47),mix(seam,.88,smoothstep(.2,.9,length(fwidth(brick)))));
  }

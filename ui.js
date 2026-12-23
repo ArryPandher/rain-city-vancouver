@@ -1,4 +1,4 @@
-import { caches } from "./extras.js";
+import { caches } from "./sim.js";
 import { path } from "./route.js";
 import * as T from "three";
 import "./style.css";
@@ -34,7 +34,10 @@ function map(canvas, s, o, yaw, g, large = false) {
     ctx.stroke();
   }
   let roam = s.phase === "roam";
-  let route = jobs[s.job].route.slice(s.stage);
+  let route =
+    s.foot && !(s.job === 1 && s.stage === 0)
+      ? [[s.car.x, s.car.z]]
+      : jobs[s.job].route.slice(s.stage);
   ctx.strokeStyle = "#ffdb65";
   ctx.lineWidth = large ? 7 : 4;
   ctx.beginPath();
@@ -52,20 +55,38 @@ function map(canvas, s, o, yaw, g, large = false) {
     ctx.fill();
   }
   if (large) {
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 29px Barlow";
     ctx.textAlign = "center";
+    ctx.font = "bold 23px Barlow";
+    ctx.fillStyle = "#acd3d6";
+    ctx.fillText("P E R S O N A L    B E S T S", 0, -883);
+    ctx.font = "bold 34px Barlow";
+    jobs.forEach((job, i) => {
+      const x = (i - 1) * 392;
+      ctx.fillStyle = i === s.job ? "#ffdc65" : "#e2ebec";
+      ctx.fillText(job.name.toUpperCase(), x, -787);
+      ctx.fillText(
+        s.records[i] ? s.records[i].toFixed(2) + " s" : "—",
+        x,
+        -734,
+      );
+    });
+    ctx.font = "bold 28px Barlow";
+    ctx.fillStyle = "#fff";
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#162536";
     for (let [name, x, z] of [
       ["FINANCIAL DISTRICT", -30, -453],
       ["2    KING ST", -369, -347],
-      ["3    DISTILLERY", 435, -149],
+      ["3    DISTILLERY", 495, -149],
       ["1    QUEENS QUAY", -424, 65],
-      ["CN TOWER",-152,-55],
+      ["CN TOWER", -152, -55],
       ["L A K E   O N T A R I O", 110, 178],
-    ])
+    ]) {
+      ctx.strokeText(name, x, z);
       ctx.fillText(name, x, z);
+    }
   } else for (let t of s.traffic) dot(t, "#fff", 2);
-  for(const t of s.trams)dot(t,"#ff443e",large?7:4);
+  for (const t of s.trams) dot(t, "#ff443e", large ? 7 : 4);
   if (s.patrol)
     dot(
       s.patrol,
@@ -176,9 +197,14 @@ export function ui(s, scene) {
                   : "Out of time"
               : back
                 ? "Return to your coupe"
-                : active
-                  ? "Checkpoint " + (s.stage + 1) + " of " + j.route.length
-                  : j.tip,
+                : pickup && s.foot
+                  ? "Walk into the gold ring"
+                  : active
+                    ? (s.job === 2 ? "Speed gate " : "Checkpoint ") +
+                      (s.stage + 1) +
+                      " of " +
+                      j.route.length
+                    : j.tip,
       );
       set("balance", "$" + s.cash.toLocaleString());
       set(
@@ -194,9 +220,19 @@ export function ui(s, scene) {
       );
       set(
         "zone",
-        o.x>300 && o.x<500 && o.z>-200 && o.z< -9 ? "Distillery District" :
-        Math.abs(o.z+300)<23?"King Street":
-        o.z>-12?"Queens Quay":o.z> -106 && o.x<0?"South Core":o.x>199?"Old Town":o.x< -199?"Entertainment District":"Financial District",
+        o.x > 300 && o.x < 500 && o.z > -200 && o.z < -9
+          ? "Distillery District"
+          : Math.abs(o.z + 300) < 23
+            ? "King Street"
+            : o.z > -12
+              ? "Queens Quay"
+              : o.z > -106 && o.x < 0
+                ? "South Core"
+                : o.x > 199
+                  ? "Old Town"
+                  : o.x < -199
+                    ? "Entertainment District"
+                    : "Financial District",
       );
       $("dash").hidden = s.foot;
       set("speed", String(speed).padStart(3, "0"));
@@ -209,7 +245,13 @@ export function ui(s, scene) {
             : Math.min(6, 1 + Math.floor(speed / 40)),
       );
       $("fill").style.transform = "scaleX(" + s.boost + ")";
-      set("boost", "Boost　 /　 Body " + Math.round(100 - s.damage) + "%");
+      set(
+        "boost",
+        (s.job === 2 && active ? "Streak ×" + s.streak : "Boost") +
+          "　 /　 Body " +
+          Math.round(100 - s.damage) +
+          "%",
+      );
       set(
         "notify",
         s.patrol?.caught > 0.1
@@ -238,23 +280,32 @@ export function ui(s, scene) {
                     : "";
       if ($("guide").innerHTML !== message) $("guide").innerHTML = message;
       ring.visible = beacon.visible =
-        !roam && !done && !failed && !back && !s.hidden && (d<110 || active);
-      let size = pickup ? 2.7 : 8.2;
+        !roam && !done && !failed && !back && !s.hidden && (d < 110 || active);
+      let size = pickup ? 1.3 : 8.2;
+      ring.material.color.set(
+        s.job === 2 && speed >= 100 ? 0x6bffdf : 0xffd856,
+      );
       ring.position.set(g.x, 0.28, g.z);
       ring.scale.setScalar(size);
       beacon.position.set(g.x, 1, g.z);
       beacon.scale.set(size, 0.74 + 0.16 * Math.sin(s.elapsed * 3), size);
       point.set(g.x, pickup ? 1.7 : 3.8, g.z).project(camera);
       $("pin").style.display =
-        roam || done || failed || d < 4 || (!s.foot && !active && d>110) ? "none" : "flex";
+        roam ||
+        done ||
+        failed ||
+        d < 4 ||
+        (!s.foot && !active && d > 110 && speed < 3)
+          ? "none"
+          : "flex";
       let behind = point.z > 1;
       $("pin").lastElementChild.style.transform =
         "rotate(" +
-        (behind ? 225 : point.x > 1 ? -45 : point.x < -1 ? 135 : 45) +
+        (behind ? 45 : point.x > 1 ? -45 : point.x < -1 ? 135 : 45) +
         "deg)";
       $("pin").style.left =
         clamp(50 + point.x * (behind ? -50 : 50), 6, 94) + "%";
-      $("pin").style.top = clamp(behind ? 35 : 50 - point.y * 50, 26, 68) + "%";
+      $("pin").style.top = clamp(behind ? 68 : 50 - point.y * 50, 26, 68) + "%";
       set("distance", Math.round(d) + " M");
     },
   };

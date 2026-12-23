@@ -1,7 +1,8 @@
 import * as T from "three";
-import { blocks, roads, obstacles } from "./sim.js";
+import { blocks, roads } from "./sim.js";
 import {
-  V,
+  shade,
+  sidewalk,
   pi,
   rand,
   add,
@@ -13,11 +14,8 @@ import {
   texture,
   sign,
   flush,
-  flare,
 } from "./geometry.js";
-const steel = 0x286062,
-  dark = 0x22333c,
-  ivory = 0xfff2d5;
+const dark = 0x22333c;
 function streets() {
   for (let [x, z, X, Z] of roads) {
     const vertical = x === X,
@@ -34,8 +32,8 @@ function streets() {
         matte,
       );
     for (let l = 0; l < len; l += 100) {
-      if (vertical && x===400 && z+l>=-200) continue;
-      let span = !vertical && z===0;
+      if (vertical && x === 400 && z + l >= -200) continue;
+      let span = !vertical && z === 0;
       for (let s of [-1, 1]) {
         mark(s * 0.16, l + 50, 0.11, span ? 100 : 79, 0xc09b58);
         mark(s * 8.25, l + 50, 0.16, span ? 100 : 79, 0xcdc6bb);
@@ -133,6 +131,13 @@ const crowns = Array.from({ length: 8 }, (_, i) => {
   return g;
 });
 function tree(x, z, h) {
+  shade(
+    x,
+    z,
+    h * 1.2,
+    h * 0.66,
+    Math.abs(z) < 85 && z < -17 && x < -300 ? 0.223 : 0.152,
+  );
   beam(bark, [x, 0, z], [x, h * 0.71, z], 0.29);
   let c = [0xe6faac, 0xe3f1cf, 0xff9f54, 0xf2ffc9][Math.floor(rand() * 4)];
   for (let i = 0; i < 8; i++) {
@@ -143,20 +148,20 @@ function tree(x, z, h) {
       Z = z + Math.cos(a) * r;
     beam(bark, [x, y - 1.9, z], [X, y, Z], 0.115);
   }
-  for (let i = 0; i < 2; i++)
+  for (let i = 0; i < 3; i++)
     for (let j = 1; j < 7; j++) {
       let r = (j - 3.5) * h * 0.098;
       add(
         crowns[j],
         leaf,
         c,
-        x + (i ? r : 0),
+        x + (i === 2 ? r * 0.7 : i ? r : 0),
         h * 0.72,
-        z + (i ? 0 : r),
-        h * 0.84,
-        h * 0.78,
+        z + (i === 2 ? r * 0.7 : i ? 0 : r),
+        h * 1.03,
+        h * 0.89,
         1,
-        [0, (i * pi) / 2, 0],
+        [0, i === 2 ? pi / 4 : (i * pi) / 2, 0],
       );
     }
 }
@@ -183,15 +188,28 @@ shops.map = shops.emissiveMap = texture(1024, 128, (ctx, w, h) => {
 });
 shops.map.wrapS = shops.map.wrapT = T.RepeatWrapping;
 function district() {
-  let names = ["S P A D I N A","LATE   PLATE","HUDSON   HOTEL","KINETIC","BAY   EXCHANGE","RICHMOND","LOON   COFFEE","ADELAIDE","STUDIO  416","NORTH  LINE"];
-  for (let { x, z, park,mill } of blocks) {
-    if(mill){distillery(x,z);continue;}
-    box(0x787779, x, 0.05, z, 81, 0.16, 81);
-    for (let i = -40; i <= 40; i += 4)
-      for (let s of [-38, 38]) {
-        box(0x706963, x + i, 0.134, z + s, 0.034, 0.01, 5);
-        box(0x706963, x + s, 0.134, z + i, 5, 0.01, 0.034);
-      }
+  let names = [
+    "S P A D I N A",
+    "LATE   PLATE",
+    "HUDSON   HOTEL",
+    "KINETIC",
+    "BAY   EXCHANGE",
+    "RICHMOND",
+    "LOON   COFFEE",
+    "ADELAIDE",
+    "STUDIO  416",
+    "NORTH  LINE",
+  ];
+  for (let { x, z, park, mill } of blocks) {
+    if (mill) {
+      distillery(x, z);
+      continue;
+    }
+    box(0xaba5a0, x, 0.05, z, 81, 0.16, 81, sidewalk);
+    for (let a of [-1, 1]) {
+      box(0x99938c, x + a * 40.45, 0.072, z, 0.21, 0.146, 81);
+      box(0x99938c, x, 0.072, z + a * 40.45, 81, 0.146, 0.21);
+    }
     if (park) box(0x536242, x, 0.14, z, 69, 0.12, 69);
     else {
       let brick = x > 200 && z > -310;
@@ -219,6 +237,80 @@ function district() {
           box(0x96b7b4, X + side * 1.8, 1, z + q + 3, 0.68, 0.1, 0.68);
         }
       }
+      if (z === -250 || z === -350) {
+        const side = z === -250 ? -1 : 1;
+        const front = z + 35 * side;
+        for (let shop = -28; shop < 34; shop += 14) {
+          const X = x + shop;
+          box(0x151c26, X, 0.42, front, 13.9, 0.51, 0.37);
+          for (let k of [-1, 1]) {
+            box(0x161e25, X + k * 1.21, 2.23, front, 0.147, 4.3, 0.42);
+            box(
+              0x171d23,
+              X + k * 0.51,
+              1.69,
+              front + 0.24 * side,
+              0.85,
+              3.11,
+              0.12,
+            );
+            box(
+              0x374853,
+              X + k * 0.51,
+              1.94,
+              front + 0.31 * side,
+              0.74,
+              2.35,
+              0.08,
+            );
+            box(
+              0xceac7e,
+              X + k * 0.21,
+              1.38,
+              front + 0.38 * side,
+              0.066,
+              0.47,
+              0.05,
+            );
+          }
+          if (shop !== 0) {
+            box(
+              shop < 0 ? 0x832429 : 0x1f363b,
+              X,
+              3.57,
+              front + side * 0.85,
+              6.2,
+              0.15,
+              1.88,
+              matte,
+              [side * 0.25, 0, 0],
+            );
+            box(
+              shop < 0 ? 0x96252e : 0x1d353d,
+              X,
+              3.15,
+              front + side * 1.72,
+              6.2,
+              0.39,
+              0.1,
+            );
+          }
+          if (shop === 14 || shop === -28) {
+            box(0x2b2c32, X, 0.42, front + side * 3.6, 3.22, 0.66, 0.9);
+            shade(X, front + side * 3.6, 7, 3);
+            for (let i = -3; i <= 3; i++)
+              sphere(
+                i % 2 ? 0x476239 : 0x5b6735,
+                X + i * 0.41,
+                0.89,
+                front + side * 3.6,
+                0.85,
+                0.72,
+                0.8,
+              );
+          }
+        }
+      }
       box(dark, x, 5.9, z, 71, 0.4, 71);
       for (let i = -34; i <= 34; i += 4) {
         box(0x786d66, x + i, 2.85, z, 0.36, 5.7, 70.6);
@@ -241,10 +333,10 @@ function district() {
       }
       for (let a of [-1, 1])
         for (let b of [-1, 1]) {
-          let height=brick?12+rand()*10:17+rand()**1.8*85;
-          if(Math.abs(x)<185 && z<-145)height*=1.56;
-          if(z===-50 && x<200)height*=.62;
-          if(z===-150 && x< -100)height*=.48;
+          let height = brick ? 12 + rand() * 10 : 17 + rand() ** 1.8 * 85;
+          if (Math.abs(x) < 185 && z < -145) height *= 1.56;
+          if (z === -50 && x < 200) height *= 0.62;
+          if (z === -150 && x < -100) height *= 0.48;
           tower(
             x + 17 * a,
             z + 17 * b,
@@ -255,20 +347,31 @@ function district() {
           );
         }
     }
-    if(!park) for (let i of [-31, 0, 31])
-      for (let s of [-38, 38]) tree(x + i, z + s, 6 + rand() * 5);
-    if (z===-250 || z===-350) kingLights(x,z);
+    if (!park)
+      for (let i of [-31, 0, 31])
+        for (let s of [-38, 38]) tree(x + i, z + s, 6 + rand() * 5);
+    if (z === -250 || z === -350) kingLights(x, z);
   }
 }
-import {distillery, millLane} from "./mills.js";
-import {kingLights, tracks, streetcars} from "./king.js";
-import {waterfront} from "./quay.js";
-export function city(scene,s){
- streets();
- district();
- waterfront(scene,tree,faces);
- tracks();
- millLane(scene);
- flush(scene);
- return streetcars(scene,s);
+import { distillery, millLane } from "./mills.js";
+import { kingLights, tracks, streetcars } from "./king.js";
+import { waterfront } from "./quay.js";
+export function city(scene, s) {
+  streets();
+  // Concrete barricades mark the playable grid at the edge of town.
+  for (let i = -610; i <= 610; i += 4) {
+    box(0x908c89, i, 0.41, -614, 3.97, 0.83, 0.52);
+    box(0xd9a741, i, 0.64, -613.71, 0.81, 0.17, 0.085);
+    if (i > 14) continue;
+    for (let side of [-1, 1]) {
+      box(0x908c89, 614 * side, 0.41, i, 0.52, 0.83, 3.97);
+      box(0xd9a741, 613.71 * side, 0.64, i, 0.085, 0.17, 0.81);
+    }
+  }
+  district();
+  waterfront(scene, tree, faces);
+  tracks();
+  millLane(scene);
+  flush(scene);
+  return streetcars(scene, s);
 }

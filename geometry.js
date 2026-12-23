@@ -126,3 +126,44 @@ export function flare(parent, x, y, z, size, c) {
   parent.add(sprite);
   return sprite;
 }
+
+// Ground contact for small street furniture and street trees.
+const contactMat = new T.MeshBasicMaterial({
+  map: glow,
+  transparent: true,
+  depthWrite: false,
+  opacity: 0.92,
+});
+const flat = new T.PlaneGeometry();
+export function shade(x, z, w, d, y = 0.149) {
+  add(flat, contactMat, 0x100e18, x, y, z, w, d, 1, [-pi / 2, 0, 0]);
+}
+const paving = texture(512, 512, (c) => {
+  c.fillStyle = "#c8c6c4";
+  c.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 46000; i++) {
+    c.fillStyle = i % 2 ? "#ffffff25" : "#140d0a1c";
+    c.fillRect(
+      Math.random() * 512,
+      Math.random() * 512,
+      Math.random() * 3,
+      Math.random() * 3,
+    );
+  }
+  for (let x = 0; x < 512; x += 128)
+    for (let y = 0; y < 512; y += 128) {
+      c.strokeStyle = "#0000003a";
+      c.lineWidth = 1.5;
+      c.strokeRect(x, y, 128, 128);
+      c.strokeStyle = "#ffffff52";
+      c.strokeRect(x + 2, y + 2, 124, 124);
+    }
+});
+paving.wrapS = paving.wrapT = T.RepeatWrapping;
+export const sidewalk = new T.MeshLambertMaterial({ map: paving });
+sidewalk.onBeforeCompile = (s) =>
+  (s.vertexShader = s.vertexShader.replace(
+    "#include <uv_vertex>",
+    `#include <uv_vertex>
+vMapUv=(instanceMatrix*vec4(position,1.)).xz/6.;`,
+  ));

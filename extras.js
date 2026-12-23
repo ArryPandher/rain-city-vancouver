@@ -1,14 +1,7 @@
 import * as T from "three";
 import { dist, tell } from "./sim.js";
 import { flare } from "./geometry.js";
-export const caches = [
-  {x:-142,z:-34,name:"CN Tower"},
-  {x:-249,z:-13,name:"Dome"},
-  {x:12,z:-324,name:"Bay Street"},
-  {x:388,z:-74,name:"Distillery"},
-  {x:-424,z:15,name:"Marina"},
-  {x:144,z:-465,name:"City Hall"},
-];
+import { caches } from "./sim.js";
 export const paints = [
   ["Vermilion", 0xdc3012],
   ["Glacier", 0x96e8ff],
@@ -52,6 +45,12 @@ export function extras(scene, s) {
       paints[v.paint] &&
       Number.isInteger(v.found)
     ) {
+      if (
+        Array.isArray(v.records) &&
+        v.records.length === 3 &&
+        v.records.every((n) => Number.isFinite(n) && n >= 0)
+      )
+        s.records = v.records;
       s.cash = v.cash;
       s.paint = v.paint;
       s.found = v.found;
@@ -106,6 +105,7 @@ export function extras(scene, s) {
     }
     const data = JSON.stringify({
       cash: s.cash,
+      records: s.records,
       paint: s.paint,
       found: s.found,
     });

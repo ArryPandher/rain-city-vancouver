@@ -1,45 +1,44 @@
-# INLET
+# Toronto Drive
 
-A standalone Vancouver-inspired courier game for desktop Chrome and WebGL 2. Start on the suspension bridge, cross the inlet toward downtown, and follow the yellow markers. The clock starts at the first gate. Press G for unrestricted exploration.
+A single-player driving and walking game for desktop Chrome with WebGL 2. Drive from a marina on Queens Quay past the CN Tower and domed stadium, race alongside the 504 on King, or explore the lit brick mills on foot. All three areas share one continuous map.
+
+![Queens Quay](evidence/queens-quay.jpg)
 
 ## Play
 
-Open the generated Inlet.html directly in Chrome. Building from this independent branch takes Node 22.12+ and npm.
+Open **TorontoDrive.html** in Chrome. The local standalone file embeds the models, textures, fonts, code and credits. No server or network is needed. To generate that file from this branch, use Node 22.12+ and npm.
 
 ```sh
 npm ci
 npm run build
-open -a "Google Chrome" Inlet.html
+open -a "Google Chrome" TorontoDrive.html
 ```
 
-For development run `npm run dev` on localhost port 5317. The offline file bundles all required assets. Cash, paint and teal drops persist when the browser allows local storage. A reload resets the active contract.
+For development, use `npm run dev` on port 5386. Add `#king` or `#mills` to the URL before loading for direct starts. Press **1**, **2** or **3** anytime, including on the pause map, to restart at the corresponding scene. This resets the current run. Cash, paint, finds and best times carry over and persist when browser storage is available.
 
-| Input | Action |
+| Start | Run | Goal |
+| --- | --- | --- |
+| **1** Queens Quay | Breakwater | Head east to the first gate. Follow the gold line inland and turn onto King. Brake before corners. |
+| **2** [King Street](evidence/king-street.jpg) | The night negative | Stop, press F and walk right into the ring to collect the film. Return to your coupe. Open a 140 m gap on the patrol for an extra $500 on delivery. Getting boxed in for six seconds ends the run. |
+| **3** [Distillery District](evidence/distillery.jpg) | Last call | Head north. Each gate at 100 km/h or more adds 4–7 seconds and restores 30% boost. A slower crossing resets the streak. |
+
+The first gate or film pickup starts the timer. The personal records on the [pause map](evidence/map.jpg) measure time after that point, including recovery penalties. Time bonuses extend the deadline. Find six teal drops [on foot](evidence/walking.jpg) for $500 each.
+
+| Keys | Action |
 | --- | --- |
-| WASD or arrows | Drive or move on foot. S brakes then reverses |
-| Shift | Boost or sprint. Release to recharge |
-| Space | Handbrake |
-| F | Step out when stopped or enter nearby |
-| Mouse drag, C, Q | Look around, switch driving camera, hold rear view |
-| M or Escape | Pause with full map and controls |
-| G | Leave contract for free roam or re-enable it |
-| P | Cycle paint while parked for $500 |
-| R | Recover to a road with a four-second penalty during a run |
-| Enter | Next contract after a win or retry after a loss |
-| H, N | Toggle HUD or sound |
+| WASD or arrows | Drive or walk. S brakes then reverses |
+| Shift, Space | Boost or sprint, handbrake |
+| F | Step out when stopped or re-enter nearby |
+| Drag, C, Q | Look around, cycle driving cameras including [hood](evidence/hood.jpg), hold rear view |
+| M or Escape | Pause and see the map, controls and personal records |
+| G | Free roam or return to the contract |
+| P | Respray while parked for $500 |
+| R | Recover to a road with a four-second penalty on a timed run |
+| Enter | Next contract after winning or retry after losing |
+| H, N | Toggle HUD or audio |
 
-## Runs
+## Verification and scope
 
-1. **Last ferry** introduces the waterfront, Gastown and the downtown grid. Aim for the centre of each gate. Brake before a corner.
-2. **Cold storage** starts beside a pickup. Walk into the gold ring, return to the coupe, then open a 140 m gap on the patrol for an extra $500 on delivery. Getting boxed in at low speed for six seconds ends the run.
-3. **Northbound** takes both bridges and the stadium loop. The route covers about four kilometres. Save boost for long straights.
+`npm test` drives all three routes in simulation using steering and pedals and checks pickup, pursuit, collision, recovery, restart and speed rules. After building, `npm run smoke` uses Playwright and installed Chrome on macOS with networking disabled. It tests the standalone file, scene shortcuts and early gameplay in each mission and writes six 1536 × 864 gameplay captures to `evidence/`.
 
-The six teal map markers are optional on-foot pickups. Earn $500 apiece.
-
-## Verification
-
-`npm test` drives the three routes with simulated inputs and checks failure, recovery from a failed run, pursuit, the first approach and exit restrictions. `npm run smoke` after building uses installed Chrome and Playwright on macOS, disables network access and exercises the standalone build through the first checkpoint. Screenshots are written to opening.jpg and hood.jpg.
-
-This is a single-player vertical slice. The grid, terrain and landmarks are compressed artistic interpretations. Buildings are exterior scenery. Traffic follows fixed lanes, the patrol follows a recorded trail and pedestrians use nearby sidewalk loops. Collision covers road edges, buildings, park trunks and traffic with simplified shapes. Small props and pedestrians are decorative. No multiplayer, combat, phone controls or full city simulation.
-
-See [credits](CREDITS.md) for art and software attribution.
+Built from Inlet at 787329b with new procedural Toronto scenery, tram models, routes and gameplay. See [credits](CREDITS.md) for shared licensed art and software. The grid and landmarks are compressed artistic interpretations. Buildings are exteriors. Vehicles and pedestrians use fixed lanes and loops. Collision shapes are approximate and smaller props are decorative. Designed for keyboard and mouse.

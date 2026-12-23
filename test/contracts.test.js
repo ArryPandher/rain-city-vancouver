@@ -6,7 +6,11 @@ import {
   step,
   restart,
   dist,
-  target,
+  jump,
+  clear,
+  recover,
+  scenes,
+  caches,
   angle,
   interact,
 } from "../sim.js";
@@ -110,4 +114,60 @@ test("no exiting at speed or remotely reentering", () => {
   s.person.z -= 10;
   interact(s);
   assert.ok(s.foot);
+});
+
+test("jump resets motion, keeps rewards and leaves traffic pool intact", () => {
+  const s = create(),
+    count = s.traffic.length;
+  s.cash = 1500;
+  s.records[0] = 72;
+  for (const i of [1, 2, 0, 2, 1]) {
+    s.foot = s.paused = true;
+    s.car.v = 22;
+    jump(s, i);
+    assert.equal(s.job, i);
+    assert.equal(s.traffic.length, count);
+    assert.equal(s.foot, false);
+    assert.equal(s.paused, false);
+    assert.equal(s.records[0], 72);
+    assert.equal(s.cash, 1500);
+    assert.equal(s.car.v, 0);
+    assert.equal(dist(s.car, scenes[i]), 0);
+    assert.ok(s.traffic.every((t) => dist(s.car, t) > 8));
+  }
+});
+test("all gates, spawns and foot caches are on solid ground", () => {
+  for (const { x, z } of [...caches, ...scenes]) assert.ok(clear(x, z, 0.4));
+  for (const job of jobs)
+    for (const [x, z] of job.route) assert.ok(clear(x, z, 0.4));
+  assert.ok(!clear(0, 19, 1));
+});
+test("speed streak adds seconds and boost, slow gate breaks it", () => {
+  const s = create();
+  jump(s, 2);
+  s.car.z = -160;
+  s.car.v = 36;
+  s.boost = 0.2;
+  step(s, {}, 0.01, 0);
+  assert.equal(s.streak, 1);
+  assert.equal(s.clock, jobs[2].limit + 4);
+  assert.ok(s.boost >= 0.5);
+  s.car.z = -400;
+  s.car.v = 0;
+  step(s, {}, 0.01, 0);
+  assert.equal(s.streak, 0);
+  recover(s);
+  assert.equal(s.split, 4.01);
+});
+test("tram blocks a crossing, clears it, and the car can drive on", () => {
+  const s = create();
+  s.phase = "roam";
+  s.traffic = [];
+  s.trams = [{ x: 0, z: -297.9, dir: 1, v: 7.4 }];
+  Object.assign(s.car, { x: 0, z: -293, a: 0, v: 20 });
+  for (let i = 0; i < 40; i++) step(s, { up: true }, 1 / 120, 0);
+  assert.ok(s.car.z > -295);
+  assert.ok(s.damage > 0);
+  for (let i = 0; i < 600; i++) step(s, { up: true }, 1 / 120, 0);
+  assert.ok(s.car.z < -310);
 });
