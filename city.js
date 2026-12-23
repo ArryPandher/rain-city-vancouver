@@ -1,3 +1,5 @@
+import { gulls } from "./harbour.js";
+import { condo } from "./skyline.js";
 import { curtain, rooms } from "./materials.js";
 import * as T from "three";
 import { blocks, roads } from "./sim.js";
@@ -16,6 +18,7 @@ import {
   sign,
   flush,
 } from "./geometry.js";
+import { planting, bush } from "./streetscape.js";
 const dark = 0x22333c;
 function streets() {
   for (let [x, z, X, Z] of roads) {
@@ -97,6 +100,16 @@ function facade(mode) {
 }
 const faces = [0, 1, 2].map(facade);
 function tower(x, z, w, h, d, type) {
+  if (x < 80 && z > -390 && (z < -215 || z > -170) && (x + z) % 7 !== 0) {
+    // Two taller, setback residential clusters along the harbour.
+    const rise =
+      z > -175 && x < -230 && x > -500
+        ? x === -333 || x === -267
+          ? 46
+          : 17
+        : 0;
+    return condo(x, z, w, h + rise, d);
+  }
   let c = [0x96d0d6, 0xffc9a0, 0xe4dbe0][type],
     trim = type === 1 ? 0x69483b : 0xa8afb0;
   box(
@@ -344,16 +357,20 @@ function district() {
           if (shop === 14 || shop === -28) {
             box(0x2b2c32, X, 0.42, front + side * 3.6, 3.22, 0.66, 0.9);
             shade(X, front + side * 3.6, 7, 3);
-            for (let i = -3; i <= 3; i++)
-              sphere(
-                i % 2 ? 0x476239 : 0x5b6735,
-                X + i * 0.41,
-                0.89,
-                front + side * 3.6,
-                0.85,
-                0.72,
-                0.8,
-              );
+            if (x < -150) {
+              for (let i = -1; i <= 1; i++)
+                bush(X + i, 0.56, front + side * 3.6, 0.68, 0.81);
+            } else
+              for (let i = -3; i <= 3; i++)
+                sphere(
+                  i % 2 ? 0x476239 : 0x5b6735,
+                  X + i * 0.41,
+                  0.89,
+                  front + side * 3.6,
+                  0.85,
+                  0.72,
+                  0.8,
+                );
           }
         }
       }
@@ -400,9 +417,10 @@ function district() {
   }
 }
 import { distillery, millLane } from "./mills.js";
-import { kingLights, tracks, streetcars } from "./king.js";
+import { kingStop, kingLights, tracks, streetcars } from "./king.js";
 import { waterfront } from "./quay.js";
-export function city(scene, s) {
+export function city(scene, s, shrub) {
+  planting(shrub);
   streets();
   // Concrete barricades mark the playable grid at the edge of town.
   for (let i = -610; i <= 610; i += 4) {
@@ -417,7 +435,13 @@ export function city(scene, s) {
   district();
   waterfront(scene, tree, faces);
   tracks();
+  kingStop();
   millLane(scene);
   flush(scene);
-  return streetcars(scene, s);
+  const flock = gulls(scene),
+    trams = streetcars(scene, s);
+  return () => {
+    trams();
+    flock(s.elapsed);
+  };
 }

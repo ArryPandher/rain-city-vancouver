@@ -54,10 +54,18 @@ brick.onBeforeCompile = (s) => {
     s.fragmentShader.replace(
       "#include <opaque_fragment>",
       `
-  float band=mod(surface.z+96.5,23.)-11.5;
+  float band=mod(surface.z+61.5+step(100.,-surface.z)*100.,23.)-11.5;
   float fall=length(vec2(abs(band)-7.,(surface.y-3.25)*.76));
-  outgoingLight*=.49+.19*smoothstep(.1,8.,surface.y);
-  outgoingLight+=diffuseColor.rgb*vec3(6.9,2.48,.61)*exp(-fall*1.05);
+  float bay=mod(band+2.19,4.38)-2.19;
+  float tier=mod(surface.y,4.);
+  float below=1.-smoothstep(0.,.68,.69-tier);
+  float stain=texture2D(map,vec2(surface.z*.24,surface.y*.042)).g;
+  float soot=1.-.43*(1.-smoothstep(0.,.37,abs(abs(bay)-.91)))*step(tier,.69);
+  float pier=smoothstep(.0,.33,abs(abs(bay)-1.94));
+  float ledge=1.-.6*below*step(tier,.69)*(1.-smoothstep(.9,1.32,abs(bay)));
+  float lower=1.-.51*exp(-abs(tier-3.96)*6.);
+  outgoingLight*=(.32+.145*smoothstep(.1,8.,surface.y))*(.84+stain*1.3)*soot*ledge*(.63+.37*pier)*lower;
+  outgoingLight+=diffuseColor.rgb*vec3(8.6,3.36,.74)*exp(-fall*1.11)*(.17+.83*smoothstep(-.12,.47,3.5-surface.y));
   outgoingLight*=.43+.57*smoothstep(.0,1.18,surface.y);
   #include <opaque_fragment>`,
     );
@@ -73,8 +81,8 @@ export const curtain = new T.MeshStandardMaterial({
   normalMap: cladding("normalgl"),
   emissiveMap: cladding("emission"),
   emissive: 0xffcf8b,
-  emissiveIntensity: 0.72,
-  envMapIntensity: 0.39,
+  emissiveIntensity: 0.48,
+  envMapIntensity: 0.25,
 });
 curtain.onBeforeCompile = (s) =>
   (s.vertexShader = s.vertexShader.replace(

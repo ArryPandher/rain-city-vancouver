@@ -3,7 +3,7 @@ import { dist, tell } from "./sim.js";
 import { flare } from "./geometry.js";
 import { caches } from "./sim.js";
 export const paints = [
-  ["Vermilion", 0xdc3012],
+  ["Vermilion", 0xb31d11],
   ["Glacier", 0x96e8ff],
   ["Black pearl", 0x141822],
   ["Pacific", 0x117873],

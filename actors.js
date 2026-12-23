@@ -1,3 +1,4 @@
+import { wetFinish } from "./finish.js";
 import { paints } from "./extras.js";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -31,6 +32,7 @@ function carModel(model) {
     wheels = [];
   model.traverse((m) => {
     if (!m.isMesh) return;
+    m.castShadow = m.receiveShadow = true;
     let mat = m.material,
       name = mat.name;
     if (mat.transmission) {
@@ -40,21 +42,22 @@ function carModel(model) {
     }
     if (name.endsWith("TAILLIGHT_REFLECTOR")) {
       mat.emissive.set(0xff1507);
-      mat.emissiveIntensity = 1.28;
+      mat.emissiveIntensity = 0.71;
       mat.color.set(0x9e0705);
     }
     if (name.endsWith("PAINT")) {
-      mat.color.set(0xdc3012);
-      mat.roughness = 0.25;
-      mat.metalness = 0.16;
-      mat.clearcoat = 0.4;
-      mat.clearcoatRoughness = 0.23;
+      mat.color.set(0xb31d11);
+      mat.roughness = 0.218;
+      mat.metalness = 0.31;
+      wetFinish(mat);
+      mat.clearcoat = 0.78;
+      mat.clearcoatRoughness = 0.13;
     }
     if (name.endsWith("WINDOWS")) {
-      mat.color.set(0x1b2734);
+      mat.color.set(0x34404d);
       mat.opacity = 1;
       mat.roughness = 0.061;
-      mat.metalness = 0.8;
+      mat.metalness = 1;
     }
   });
   model.updateMatrixWorld();
@@ -144,6 +147,7 @@ function human(source, color) {
     mixer = new T.AnimationMixer(root),
     state;
   root.traverse((m) => {
+    if (m.isMesh) m.castShadow = m.receiveShadow = true;
     if (m.isMesh && /tshirt|hoodie|jeans/.test(m.material.name)) {
       m.material = m.material.clone();
       m.material.color.set(
@@ -171,8 +175,13 @@ function human(source, color) {
 }
 function trafficMesh(color) {
   let parts = [];
-  function part(c, x, y, z, w, h, d, r = 0.05) {
-    let g = new RoundedBoxGeometry(w, h, d, 1, r).translate(x, y, z);
+  function part(c, x, y, z, w, h, d, r = 0.05, round = false) {
+    let g = round
+      ? new T.CylinderGeometry(h / 2, h / 2, w, 16)
+          .rotateZ(pi / 2)
+          .toNonIndexed()
+      : new RoundedBoxGeometry(w, h, d, 1, r);
+    g.translate(x, y, z);
     let colors = new Float32Array(g.attributes.position.count * 3),
       rgb = new T.Color(c);
     for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
@@ -183,12 +192,18 @@ function trafficMesh(color) {
   part(0x253345, 0, 1.1, 0.12, 1.67, 0.79, 2.7, 0.36);
   part(color, 0, 1.47, 0.18, 1.46, 0.09, 2);
   part(0x161821, 0, 0.4, -2.16, 1.47, 0.24, 0.11);
+  part(0xe8e2d4, 0, 0.633, 2.2, 0.52, 0.147, 0.041);
+  part(0x14202c, 0, 0.87, 2.17, 1.52, 0.038, 0.043);
+  part(0x19181a, 0, 0.32, 2.146, 1.53, 0.17, 0.11);
   for (let s of [-1, 1]) {
+    part(color, 0.794 * s, 1.122, 0.07, 0.054, 0.63, 0.091);
+    part(color, 0.929 * s, 1.05, -0.93, 0.221, 0.133, 0.184);
+    part(0x19181c, 0.923 * s, 0.473, 0, 0.032, 0.041, 2.146);
     part(0xff2020, s * 0.59, 0.79, 2.17, 0.5, 0.155, 0.09);
     part(0xfff7d7, s * 0.59, 0.79, -2.17, 0.5, 0.155, 0.09);
     for (let z of [-1.42, 1.42]) {
-      part(0x14151a, s * 0.85, 0.35, z, 0.25, 0.69, 0.69, 0.12);
-      part(0x93939a, s * 0.971, 0.35, z, 0.034, 0.4, 0.4);
+      part(0x14151a, s * 0.85, 0.35, z, 0.25, 0.69, 0.69, 0.12, true);
+      part(0x93939a, s * 0.971, 0.35, z, 0.034, 0.4, 0.4, 0.04, true);
     }
   }
   return new T.Mesh(
@@ -225,6 +240,14 @@ export function actors(scene, s, model, male, female) {
   });
   const cars = s.traffic.map((t, i) => {
     let m = types[i % 6].clone();
+    m.castShadow = m.receiveShadow = true;
+    shadow(m, 3.5, 6.61);
+    if (t.axis && (t.lane === -300 || t.lane === 0)) {
+      for (let side of [-1, 1]) {
+        flare(m, side * 0.56, 0.76, -2.254, 0.94, 0xffedbd);
+        flare(m, side * 0.56, 0.76, 2.223, 0.88, 0xff1f08);
+      }
+    }
     scene.add(m);
     return m;
   });
@@ -258,6 +281,9 @@ export function actors(scene, s, model, male, female) {
         v: 1.17 + i * 0.2,
       });
   }
+  for (let x of [-350, -250])
+    for (let z of [-311.1, -286.96, -289.45])
+      walkers.push({ x, z, origin: x, offset: Math.abs(z * 4) % 40, v: 1.24 });
   for (let z of [-50, -150])
     for (let x of [388.9, 411.4]) {
       for (let i = 0; i < 3; i++)

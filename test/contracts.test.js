@@ -171,3 +171,17 @@ test("tram blocks a crossing, clears it, and the car can drive on", () => {
   for (let i = 0; i < 600; i++) step(s, { up: true }, 1 / 120, 0);
   assert.ok(s.car.z < -310);
 });
+
+test("a streetcar waits at the stop, then proceeds and resets on restart", () => {
+  const s = create();
+  jump(s, 1);
+  let t = s.trams[0];
+  Object.assign(t, { x: -343, dwell: 6 });
+  for (let i = 0; i < 700; i++) step(s, {}, 1 / 120, 0);
+  assert.equal(t.x, -343);
+  for (let i = 0; i < 120; i++) step(s, {}, 1 / 120, 0);
+  assert.ok(t.x < -348);
+  jump(s, 1);
+  assert.equal(s.trams[0].dwell, undefined);
+  assert.equal(s.trams[0].x, -319);
+});

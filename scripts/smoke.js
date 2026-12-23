@@ -17,7 +17,10 @@ try {
     console.error(e);
   });
   page.on("console", (m) => {
-    if (m.type() === "error") {
+    if (
+      m.type() === "error" ||
+      /WebGL: INVALID|Shader Error|CONTEXT_LOST/.test(m.text())
+    ) {
       errors.push(m.text());
       console.error(m.text());
     }

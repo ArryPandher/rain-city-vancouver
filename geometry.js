@@ -51,6 +51,8 @@ export function flush(scene) {
       mesh.setMatrixAt(i, matrix);
       mesh.setColorAt(i, color);
     });
+    mesh.receiveShadow = m.isMeshStandardMaterial || m === matte;
+    mesh.castShadow = !!m.userData.caster;
     scene.add(mesh);
   }
   groups.clear();

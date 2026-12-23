@@ -1,3 +1,5 @@
+import { bike, steel, placard, bush } from "./streetscape.js";
+import { texture } from "./geometry.js";
 import * as T from "three";
 import {
   sidewalk,
@@ -108,7 +110,30 @@ function dome() {
       [0, a, 0],
     );
   }
-  sphere(0xe6e5e2, x, 14, z, 72, 34, 69);
+  add(new T.SphereGeometry(0.5, 64, 32), matte, 0xe6e5e2, x, 14, z, 72, 34, 69);
+  for (let i = 0; i < 96; i++) {
+    const a = (i * pi) / 48;
+    box(
+      i % 4 === 0 ? 0xffb958 : 0xc8cfd4,
+      x + 35.64 * Math.cos(a),
+      8,
+      z + 35.64 * Math.sin(a),
+      0.34,
+      3.96,
+      0.27,
+      i % 4 === 0 ? lit : matte,
+    );
+  }
+  for (let i = -6; i <= 6; i++) {
+    const u = i * 0.142,
+      r = Math.sqrt(1 - u * u);
+    const at = (k) => [
+      x + 36.15 * r * Math.cos((k * pi) / 32),
+      14 + 17.14 * r * Math.sin((k * pi) / 32),
+      z + 34.68 * u,
+    ];
+    for (let k = 0; k < 32; k++) beam(0x959994, at(k), at(k + 1), 0.21);
+  }
   for (let i = -2; i <= 2; i++) {
     let u = i * 0.32,
       r = Math.sqrt(1 - u * u);
@@ -170,6 +195,7 @@ function marina() {
   }
 }
 export function waterfront(scene, tree, faces) {
+  boardwalk();
   needle(scene);
   dome();
   marina();
@@ -177,25 +203,27 @@ export function waterfront(scene, tree, faces) {
     for (let n = -35; n <= 35; n += 7) {
       box(0x594239, x + n, 0.47, -17, 6.88, 0.61, 1.6);
       shade(x + n, -17, 12, 5, 0.23);
-      for (let j = -4; j <= 4; j++) {
-        sphere(
-          j % 2 ? 0x374523 : 0x455627,
-          x + n + j * 0.73,
-          0.81,
-          -17,
-          1.23,
-          0.72,
-          1.2,
-        );
-        sphere(
-          j % 2 ? 0xb64056 : 0xec7a4a,
-          x + n + j * 0.73,
-          1.13,
-          -16.7,
-          0.43,
-          0.21,
-          0.46,
-        );
+      if (x === -550 && n < 14) {
+        for (let i = -2; i <= 2; i++)
+          bush(
+            x + n + i * 1.32,
+            0.65,
+            -17,
+            0.99,
+            1.12 + 0.25 * Math.sin(n + i),
+            i % 2 ? 0xdadc83 : 0xa1bc61,
+          );
+      } else {
+        for (let i = -2; i <= 2; i++)
+          sphere(
+            i % 2 ? 0x374523 : 0x485926,
+            x + n + i * 1.3,
+            0.81,
+            -17,
+            1.74,
+            0.86,
+            1.42,
+          );
       }
     }
     for (let z of [-29, -68])
@@ -245,9 +273,11 @@ export function waterfront(scene, tree, faces) {
     beam(iron, [x, 7, z], [x, 7, z - 3.25], 0.12);
     box(0xffdfab, x, 6.91, z - 3, 0.45, 0.1, 1.25, lit);
     flare(scene, x, 6.82, z - 3, 3.4, 0xffb059);
-    box(0x613f33, x + 6, 0.55, 15, 3, 0.18, 0.61);
-    box(0x613f33, x + 6, 0.91, 15.3, 3, 0.52, 0.1);
-    for (let s of [-1, 1]) box(iron, x + 6 + s, 0.3, 15, 0.11, 0.6, 0.55);
+    if (x > -250) {
+      box(0x613f33, x + 6, 0.55, 15, 3, 0.18, 0.61);
+      box(0x613f33, x + 6, 0.91, 15.3, 3, 0.52, 0.1);
+      for (let s of [-1, 1]) box(iron, x + 6 + s, 0.3, 15, 0.11, 0.6, 0.55);
+    }
   }
   for (let x = -500; x <= 500; x += 200) {
     beam(iron, [x - 10, 0, -10], [x - 10, 6, -10], 0.15);
@@ -263,5 +293,60 @@ export function waterfront(scene, tree, faces) {
       -pi / 2,
     );
     beam(iron, [x - 10, 5.43, -10], [x - 10, 5.43, -7.2], 0.13);
+  }
+}
+
+function boardwalk() {
+  const banner = texture(384, 896, (c, w, h) => {
+    c.fillStyle = "#912131";
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = "#ffbd87";
+    c.lineWidth = 4;
+    for (let j = 0; j < 14; j++) {
+      c.beginPath();
+      c.moveTo(-24, 611 + 19 * j);
+      c.bezierCurveTo(134, 393 + j * 8, 196, 705 + j * 14, 421, 490 + j * 22);
+      c.stroke();
+    }
+    c.fillStyle = "#ffedca";
+    c.font = "bold 64px serif";
+    c.fillText("Toronto", 64, 112, 260);
+    c.font = "bold 27px sans-serif";
+    c.fillText("W A T E R F R O N T", 66, 162, 254);
+    c.beginPath();
+    c.moveTo(192, 211);
+    c.lineTo(227, 479);
+    c.lineTo(122, 479);
+    c.fill();
+    c.beginPath();
+    c.moveTo(214, 267);
+    c.lineTo(289, 471);
+    c.lineTo(245, 471);
+    c.fill();
+  });
+  for (let x = -588; x < -250; x += 32) {
+    if (x % 64 !== -12) {
+      beam(iron, [x, 5.68, 11], [x, 5.68, 12.48], 0.062, steel);
+      beam(iron, [x, 2.55, 11], [x, 2.55, 12.48], 0.062, steel);
+      placard(banner, x - 0.053, 4.12, 11.79, 1.26, 3.07, -pi / 2);
+    }
+    for (let y of [0.27, 1.15, 1.24])
+      beam(0x4f5257, [x, y, 11], [x, y + 0.07, 11], 0.315, steel);
+    box(iron, x, 7.025, 8, 0.49, 0.16, 1.29, steel);
+    for (let s of [-1, 1]) {
+      box(iron, x + 6 + s, 0.33, 15, 0.105, 0.61, 0.58, steel);
+      box(iron, x + 6 + s, 0.66, 15.28, 0.089, 0.92, 0.089, steel);
+    }
+    for (let j = 0; j < 5; j++) {
+      box(0x84573c, x + 6, 0.574, 14.71 + 0.122 * j, 2.72, 0.083, 0.109);
+      box(0x926444, x + 6, 0.684 + 0.116 * j, 15.31, 2.72, 0.089, 0.08);
+    }
+    for (let j of [-1, 1]) {
+      box(0x35403b, x + 13, 0.444, 15 + j * 0.57, 3.12, 0.54, 0.073, steel);
+      box(0x35403b, x + 13 + 1.54 * j, 0.444, 15, 0.084, 0.54, 1.14, steel);
+      bush(x + 13 + j * 0.69, 0.52, 15, 0.8, 0.93, j < 0 ? 0xf3db82 : 0xa3ce8a);
+    }
+    shade(x + 13, 15, 6, 2.6);
+    bike(x - 1.84, 11.1, 0xb94b29);
   }
 }

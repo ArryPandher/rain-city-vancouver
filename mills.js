@@ -1,3 +1,4 @@
+import { millSign, cask } from "./cooperage.js";
 import { brick as wall, rooms } from "./materials.js";
 import * as T from "three";
 import {
@@ -42,6 +43,29 @@ const windows = Array.from({ length: 6 }, (_, i) => {
         return 175 + rand() * 99;
       }
     }
+    // Hanging factory lights and surviving roof trusses behind the top sash.
+    for (let j = 0; j < 3; j++) {
+      const u = 35 + ((31 * i + j * 56) % 141),
+        v = 65 + ((i * 31 + j * 17) % 67);
+      c.fillStyle = "#31222180";
+      c.fillRect(u, 0, 2, v);
+      c.fillStyle = i % 3 ? "#fffac7" : "#a2b5c0";
+      c.fillRect(u - 15, v, 30, 4);
+    }
+    c.strokeStyle = "#241a163d";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(0, 35);
+    c.lineTo(161, 145);
+    c.lineTo(192, 107);
+    c.stroke();
+    const shade = c.createLinearGradient(0, 0, 192, 0);
+    shade.addColorStop(0, "#090d17c6");
+    shade.addColorStop(0.29, "#251f2317");
+    shade.addColorStop(0.7, "#040a0e11");
+    shade.addColorStop(1, "#0d0d18ae");
+    c.fillStyle = shade;
+    c.fillRect(0, 0, 192, 320);
     c.fillStyle = "#211d20";
     for (let y = 55; y < 319; y += 52)
       c.fillRect(0, y, 192, y === 159 ? 11 : 5);
@@ -116,14 +140,14 @@ function bay(x, z, a, y) {
       [0, a, 0],
     );
   box(sand, x, y - 1.44, z, 2.18, 0.17, 0.55, matte, [0, a, 0]);
-  for (let j = -3; j <= 3; j++) {
-    const offset = j * 0.307;
+  for (let j = -5; j <= 5; j++) {
+    const offset = j * 0.193;
     box(
-      0x914831,
+      [0x7c4334, 0x804631, 0x73392b, 0x93513a][Math.abs(j + Math.round(z)) % 4],
       x + offset * v,
       y + 1.52 - offset ** 2 * 0.32,
       z - offset * u,
-      0.299,
+      0.18,
       0.36,
       0.35,
       matte,
@@ -199,17 +223,7 @@ export function distillery(x, z) {
       "THE   KILN",
       "BREAD   CO.",
     ];
-    sign(
-      names[k + 1 + (side > 0 ? 0 : 3)],
-      X + side * 0.52,
-      4.65,
-      Z,
-      6.5,
-      1.19,
-      "#2d201e",
-      "#ffdeb1",
-      (side * pi) / 2,
-    );
+    millSign(names[k + 1 + (side > 0 ? 0 : 3)], X, Z, side);
     for (let edge of [-10.72, 10.72]) {
       const p = X + 0.38 * side;
       beam(iron, [p, 0.24, Z + edge], [p, H, Z + edge], 0.132);
@@ -221,9 +235,7 @@ export function distillery(x, z) {
       shade(q, Z + a + 1, 3, 7);
       for (let i = 0; i < 3; i++) {
         const t = Z + a + i * 0.92;
-        beam(wood, [q, 0.12, t], [q, 1.04, t], 0.84);
-        for (let y of [0.25, 0.88])
-          beam(iron, [q, y, t], [q, y + 0.06, t], 0.88);
+        cask(q, t, i, i === 1 && (Z === -50 || Z === -150));
       }
       beam(iron, [X, 3.7, Z + a], [X + side * 1.16, 3.7, Z + a], 0.072);
       beam(
@@ -284,8 +296,18 @@ export function millLane(scene) {
     for (let i = 0; i < 30; i++) {
       let [x, y] = point(i);
       beam(iron, point(i), point(i + 1), 0.026);
-      sphere(bulb, x, y - 0.12, z, 0.141, 0.207, 0.141, lit);
-      if (i % 3 === 0) flare(scene, x, y - 0.14, z, 0.93, 0xff9e35);
+      sphere(
+        new T.Color(4.4, 2.45, 0.87),
+        x,
+        y - 0.16,
+        z,
+        0.132,
+        0.173,
+        0.132,
+        lit,
+      );
+      beam(iron, [x, y + 0.02, z], [x, y - 0.086, z], 0.065);
+      if (i % 2 === 0) flare(scene, x, y - 0.14, z, 0.93, 0xff9e35);
     }
   }
   for (let [x, z, h] of [

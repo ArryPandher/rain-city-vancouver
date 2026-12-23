@@ -1,3 +1,6 @@
+import { cab, enamel } from "./cab.js";
+import { shade } from "./geometry.js";
+import { steel, bike, placard } from "./streetscape.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import {
@@ -6,7 +9,6 @@ import {
   texture,
   beam,
   sphere,
-  flare,
   lit,
   matte,
   pi,
@@ -154,10 +156,13 @@ const passengerWindows = Array.from({ length: 5 }, (_, i) => {
 });
 function tram() {
   const group = new T.Group();
-  const curved = (c, x, y, z, w, h, d, r, m = matte, q) =>
+  const curved = (c, x, y, z, w, h, d, r, m = enamel, q) =>
     add(new RoundedBoxGeometry(w, h, d, 3, r), m, c, x, y, z, 1, 1, 1, q);
   for (let i = -2; i <= 2; i++) {
     const x = i * 5.22;
+    shade(x, 0, 9.3, 4.73, 0.052);
+    box(0x13181f, x, 0.29, 0, 4.82, 0.354, 2.29);
+    box(0x242932, x, 3.46, 0, 4.56, 0.18, 2.36, steel);
     curved(cream, x, 1.88, 0, 5, 2.96, 2.46, 0.21);
     curved(red, x, 0.82, 0, 5.04, 0.95, 2.52, 0.18);
     curved(night, x, 2.14, 0, 5.05, 1.68, 2.53, 0.13);
@@ -181,12 +186,28 @@ function tram() {
           0.04,
           passengerWindows[p + 2],
         );
-        box(cream, x + p * 0.94, 1.326, s * 1.29, 0.94, 0.148, 0.037);
-        if (!door) box(red, x + p * 0.94, 0.792, s * 1.289, 0.937, 0.85, 0.03);
+        box(cream, x + p * 0.94, 1.243, s * 1.29, 0.94, 0.244, 0.037, enamel);
+        if (!door) {
+          box(metal, x + p * 0.94, 2.52, s * 1.31, 0.931, 0.044, 0.042);
+          box(0xff9434, x + p * 0.94, 0.48, s * 1.314, 0.16, 0.041, 0.025, lit);
+        }
+        if (!door)
+          box(red, x + p * 0.94, 0.729, s * 1.289, 0.937, 0.775, 0.03, enamel);
 
         box(0xffdea5, x + p * 0.94, 2.73, s * 1.306, 0.76, 0.048, 0.02, lit);
         if (door) {
           box(night, x + p * 0.94, 0.83, s * 1.31, 0.91, 0.78, 0.04);
+          box(
+            0x16212c,
+            x + p * 0.94,
+            0.898,
+            s * 1.335,
+            0.74,
+            0.789,
+            0.025,
+            enamel,
+          );
+          box(night, x + p * 0.94, 1.69, s * 1.332, 0.054, 2.37, 0.03);
           box(0xffae37, x + p * 0.94, 0.44, s * 1.31, 0.94, 0.06, 0.05);
         }
       }
@@ -195,75 +216,17 @@ function tram() {
       box(0xd6c8b5, x, 0.24, s * 1.18, 4.7, 0.14, 0.09);
     }
   }
-  for (let s of [-1, 1]) {
-    for (let j = 0; j < 3; j++)
-      box(night, s * 13.342, 0.6 + j * 0.054, 0, 0.036, 0.031, 1.58);
-    for (let side of [-1, 1]) {
-      beam(
-        night,
-        [s * 13.41, 1.49, 0.12 * side],
-        [s * 13.29, 2.33, side * 0.78],
-        0.029,
-      );
-      beam(
-        metal,
-        [s * 13.29, 2.51, side * 1.05],
-        [s * 13.29, 2.37, side * 1.36],
-        0.051,
-      );
-      box(night, s * 13.29, 2.21, side * 1.36, 0.16, 0.36, 0.13);
-    }
-    box(night, s * 13.31, 0.77, 0, 0.13, 0.24, 1.29);
-    box(cream, s * 13.33, 1.25, 0, 0.07, 0.085, 1.88);
-    curved(red, s * 12.86, 0.98, 0, 0.95, 1.24, 2.53, 0.32);
-    curved(night, s * 12.87, 2.22, 0, 0.74, 1.84, 2.42, 0.29, matte, [
-      0,
-      0,
-      0.15 * s,
-    ]);
-    curved(0x344759, s * 13.19, 2.02, 0, 0.23, 1.22, 2.12, 0.1, glass, [
-      0,
-      0,
-      0.15 * s,
-    ]);
-    sign(
-      s === 1 ? "504   KING" : "504   DOWNTOWN",
-      s * 13.223,
-      2.89,
-      0,
-      1.95,
-      0.335,
-      "#100f13",
-      "#ffb73c",
-      (s * pi) / 2,
-    );
-    for (let t of [-1, 1]) {
-      sphere(
-        s === 1 ? 0xfff7d3 : 0xff251a,
-        13.34 * s,
-        1,
-        t * 0.895,
-        0.14,
-        0.22,
-        0.32,
-        lit,
-      );
-      flare(
-        group,
-        s * 13.42,
-        1,
-        0.88 * t,
-        s > 0 ? 1.05 : 0.75,
-        s > 0 ? 0xffd392 : 0xff1911,
-      );
-    }
-  }
+  for (const side of [-1, 1]) cab(group, side);
   for (let s of [-1, 1]) {
     beam(metal, [0, 3.65, s * 0.76], [-1.42, 4.61, s * 0.63], 0.079);
     beam(metal, [-1.42, 4.61, s * 0.63], [0.5, 5.79, s * 0.59], 0.085);
   }
   box(night, 0.5, 5.77, 0, 0.19, 0.1, 1.85);
   flush(group);
+  group.traverse((o) => {
+    if (o.isMesh && !o.material.transparent && !o.material.isMeshBasicMaterial)
+      o.castShadow = o.receiveShadow = true;
+  });
   return group;
 }
 export function streetcars(scene, s) {
@@ -279,4 +242,118 @@ export function streetcars(scene, s) {
       m.position.set(t.x, 0, t.z);
       m.rotation.y = t.dir === 1 ? 0 : pi;
     });
+}
+
+// A stop map, a projecting coffee sign and the busier catenary fittings are
+// shared by the west end platforms instead of duplicating each canvas.
+const timetable = texture(512, 768, (c, w, h) => {
+  c.fillStyle = "#eee7db";
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = "#bd1827";
+  c.fillRect(0, 0, w, 154);
+  c.font = "900 95px sans-serif";
+  c.fillStyle = "#fff";
+  c.fillText("504", 28, 109);
+  c.font = "bold 59px sans-serif";
+  c.fillText("KING", 255, 106);
+  c.fillStyle = "#172331";
+  c.font = "bold 46px sans-serif";
+  c.fillText("Westbound", 31, 216);
+  const stops = [
+    "King",
+    "York",
+    "University",
+    "John",
+    "Spadina",
+    "Portland",
+    "Bathurst",
+  ];
+  c.fillStyle = "#c22129";
+  c.fillRect(52, 259, 12, 420);
+  for (const [i, name] of stops.entries()) {
+    const y = 270 + i * 67;
+    c.fillStyle = "#102332";
+    c.beginPath();
+    c.arc(58, y, 16, 0, 2 * pi);
+    c.fill();
+    c.fillStyle = i === 3 ? "#f24823" : "#faf5e4";
+    c.beginPath();
+    c.arc(58, y, 10, 0, 2 * pi);
+    c.fill();
+    c.fillStyle = "#172331";
+    c.font = "bold 33px sans-serif";
+    c.fillText(name, 97, y + 11);
+    for (let k = 0; k < 4; k++)
+      c.fillRect(301, y - 14 + k * 8, 129 + 25 * Math.sin(i + k), 4);
+  }
+});
+const blade = texture(256, 1024, (c, w, h) => {
+  c.fillStyle = "#38191d";
+  c.fillRect(0, 0, w, h);
+  c.strokeStyle = "#ffbf73";
+  c.lineWidth = 6;
+  c.strokeRect(9, 9, w - 18, h - 18);
+  c.strokeRect(20, 20, w - 40, h - 40);
+  c.fillStyle = "#ffe0ab";
+  c.shadowColor = "#ff6433";
+  c.shadowBlur = 21;
+  c.textAlign = "center";
+  c.font = "bold 149px serif";
+  [..."COFFEE"].forEach((l, i) => c.fillText(l, 128, 163 + 150 * i));
+});
+export function kingStop() {
+  for (let x of [-447, -347, -247]) {
+    box(0x202024, x - 2.85, 1.39, -288.81, 0.14, 2.32, 1.44, steel);
+    placard(timetable, x - 2.94, 1.41, -288.81, 1.34, 2.13, -pi / 2);
+    box(0xf7eacf, x - 2.88, 2.52, -288.81, 0.26, 0.056, 1.48, lit);
+    beam(0x383539, [x - 4, 0, -289.93], [x - 4, 3.49, -289.93], 0.072, steel);
+    box(red, x - 4, 3.12, -289.93, 0.16, 0.66, 0.54, steel);
+    placard(timetable, x - 4.09, 3.12, -289.93, 0.493, 0.609, -pi / 2);
+    bike(x - 7, -289.45, 0xd19a48);
+  }
+  for (let x of [-354.08, -268]) {
+    for (let y of [5.6, 8.52])
+      beam(night, [x, y, -284.2], [x, y, -287.35], 0.093, steel);
+    box(night, x, 7, -286.95, 0.33, 4.46, 1.19, steel);
+    placard(
+      blade,
+      x - 0.178,
+      7,
+      -286.95,
+      1.13,
+      4.38,
+      -pi / 2,
+      new T.Color(2.5, 1.65, 1.2),
+    );
+    placard(
+      blade,
+      x + 0.178,
+      7,
+      -286.95,
+      1.13,
+      4.38,
+      pi / 2,
+      new T.Color(2.5, 1.65, 1.2),
+    );
+  }
+  for (let x = -506; x < -170; x += 25) {
+    for (let z of [-302.1, -297.9]) {
+      beam(metal, [x, 6.23, z], [x + 12.5, 5.98, z], 0.018);
+      beam(metal, [x + 12.5, 5.98, z], [x + 25, 6.23, z], 0.018);
+      for (let i = 0; i < 4; i++)
+        beam(
+          metal,
+          [x + i * 6.25, 5.82, z],
+          [x + i * 6.25, 6.23 - Math.min(i, 4 - i) * 0.125, z],
+          0.016,
+        );
+      box(0x454043, x, 5.94, z, 0.32, 0.11, 0.127);
+      beam(
+        metal,
+        [x, 6.23, z],
+        [x, 5.86, z + Math.sign(z + 300) * 3.21],
+        0.023,
+      );
+    }
+  }
 }

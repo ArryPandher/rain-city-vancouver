@@ -8,7 +8,9 @@ A single-player driving and walking game for desktop Chrome with WebGL 2. Drive 
 
 Press **4** for the [waterfront skyline](evidence/skyline.jpg), **5** for the [streetcar](evidence/streetcar.jpg) or **6** for [Mill No. 3](evidence/mill.jpg). Each restarts the scene with a low camera and the HUD hidden. The world keeps moving. Press W to drive away or F to step out.
 
-These views use the playable geometry. The car reflects three precomputed district views, while wet surfaces reflect the live scene. Shop windows project photographed interiors. Contact shading and highlight rolloff run on devices with floating-point render target support.
+These views use the playable geometry. On Queens Quay, watch the gulls over the marina and the reflections in the condo windows. On King, the 504 waits six seconds at the stop before it moves. At Mill No. 3, walk up to the café terrace and look for the lights above the sign.
+
+The player, streetcars and nearby pedestrians cast shadows. Wet asphalt and grouted rail beds use separate reflection and wear patterns. The car reflects three precomputed district views, while wet surfaces reflect the live scene. Shop windows project photographed interiors. Contact shading, sunlight scattering and highlight rolloff run on devices with floating-point render target support.
 
 ## Play
 

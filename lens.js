@@ -1,8 +1,10 @@
+import { glaze } from "./skyline.js";
+import { tramReflection } from "./cab.js";
 import * as T from "three";
 import { scenes } from "./sim.js";
 
-// Capture each district before the coupe is placed. Only paint, glass and
-// brightwork use these probes, so there's no recursive reflection render.
+// Capture each district before the coupe is placed. Apply the King probe to streetcar
+// glazing and condos after its capture to avoid rendering into itself.
 export function reflections(scene, renderer, model, sea) {
   const probes = [];
   const mats = new Set();
@@ -24,8 +26,10 @@ export function reflections(scene, renderer, model, sea) {
     probe.position.set(x, 1.2, x === 402 ? -53 : z);
     probe.update(renderer, scene);
     probes.push(pm.fromCubemap(rt.texture).texture);
-    rt.dispose();
+    if (probes.length === 2) glaze(rt.texture);
+    else rt.dispose();
   }
+  tramReflection(probes[1]);
   scene.remove(floor);
   floor.material.dispose();
   floor.geometry.dispose();
@@ -58,10 +62,14 @@ export function lens(renderer, scene, camera) {
     ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
   const size = new T.Vector2(),
     scale = new T.Vector2();
+  const sun = new T.Vector3(),
+    direction = new T.Vector3(1, 0.134, 0.39).normalize();
   const shader = new T.ShaderMaterial({
     depthWrite: false,
     depthTest: false,
     uniforms: {
+      sun: { value: sun },
+      roadside: { value: 0 },
       frame: { value: buffer.texture },
       depthMap: { value: buffer.depthTexture },
       size: { value: size },
@@ -73,6 +81,7 @@ export function lens(renderer, scene, camera) {
   varying vec2 st;
   uniform sampler2D frame,depthMap;
   uniform vec2 size,scale,limits;
+  uniform vec3 sun; uniform float roadside;
   vec3 pos(vec2 uv){
     float depth=texture2D(depthMap,uv).x;
     float z=limits.x*limits.y/mix(limits.y,limits.x,depth);
@@ -102,12 +111,34 @@ export function lens(renderer, scene, camera) {
   void main(){
     float grain=noise(gl_FragCoord.xy);
     vec3 c=textureLod(frame,st,0.).rgb;
+    float depth=-pos(st).z;
+    // Mild lens defocus only in parked views. Keep the windshield, wheels and
+    // streetcar sharp. Driving always uses the native-resolution image.
+    if(roadside>0.){
+      float blur=smoothstep(18.,82.,depth)*.61+smoothstep(.06,.25,1./max(.01,depth)-.13)*1.8;
+      c=mix(c,textureLod(frame,st,blur).rgb,.87);
+    }
     c*=occlusion(grain);
+    vec2 toSun=sun.xy-st;
+    float dist=length(toSun*vec2(size.x/size.y,1.));
+    if(sun.z>0.&&dist<.55){
+      float visibility=0.;
+      for(int i=0;i<14;i++){
+       vec2 probe=st+toSun*(float(i)+grain)/14.;
+       visibility+=step(.99994,texture2D(depthMap,probe).r);
+      }
+      float rays=visibility/14.;
+      c+=vec3(1.,.415,.135)*rays*rays*.32*exp(-dist*8.);
+      float spot=textureLod(frame,sun.xy,4.).r;
+      c+=vec3(1.,.376,.138)*min(spot,3.)*.065*exp(-dist*10.);
+    }
     vec3 haze=textureLod(frame,st,3.).rgb*.47+textureLod(frame,st,5.).rgb*.33+textureLod(frame,st,6.).rgb*.20;
-    c+=max(haze-.31,0.)*.18;
+    c+=max(haze-.22,0.)*.235;
     c*=1.-dot(st-.5,st-.5)*.52;
     float y=dot(c,vec3(.2126,.7152,.0722));
-    c=mix(vec3(y),c,1.06);
+    c=mix(vec3(y),c,1.015);
+    c*=vec3(.85,.984,1.05)+vec3(.18,.018,-.068)*smoothstep(.026,.39,y);
+    c*=.79+.25*smoothstep(.002,.26,y);
     c=max(c,0.);
     // Gentle highlight rolloff leaves specular detail on glass and wet pavement.
     c=c*(1.17+c*.42)/(1.+c*(.73+.41*c));
@@ -118,7 +149,18 @@ export function lens(renderer, scene, camera) {
   }`,
   });
   screen.add(new T.Mesh(new T.PlaneGeometry(2, 2), shader));
-  return () => {
+  return (roadside) => {
+    shader.uniforms.roadside.value = Number(roadside);
+    sun
+      .copy(direction)
+      .multiplyScalar(800)
+      .add(camera.position)
+      .project(camera);
+    sun.set(
+      sun.x * 0.5 + 0.5,
+      sun.y * 0.5 + 0.5,
+      sun.z < 1 && Math.abs(sun.x) < 1 && Math.abs(sun.y) < 1 ? 1 : 0,
+    );
     renderer.getDrawingBufferSize(size);
     buffer.setSize(size.x, size.y);
     const e = camera.projectionMatrix.elements;
@@ -134,8 +176,8 @@ export function lens(renderer, scene, camera) {
 export function postcard(camera, i) {
   const [x, y, z, X, Y, Z, fov] = [
     [-571.8, 0.94, 8.25, -559, 2.55, 3.95, 51],
-    [-369.7, 1.03, -298.2, -357, 2.05, -294.3, 48],
-    [401.5, 1.01, -58.6, 394.3, 2.13, -53.7, 47],
+    [-369.75, 1.06, -298.6, -357, 2.26, -295.36, 49],
+    [402, 0.92, -57.72, 394, 2.08, -54.24, 44],
   ][i];
   camera.position.set(x, y, z);
   camera.lookAt(X, Y, Z);

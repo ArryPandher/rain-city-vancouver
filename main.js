@@ -1,4 +1,5 @@
 import "./assets.js";
+import { sunlight } from "./sunlight.js";
 import { ready } from "./materials.js";
 import { lens, reflections, postcard } from "./lens.js";
 import { extras, respray, toggle } from "./extras.js";
@@ -17,7 +18,7 @@ import {
   obstacles,
   clamp,
 } from "./sim.js";
-import { coast, time, beams } from "./coast.js";
+import { coast, time, beams, streetcarPositions } from "./coast.js";
 import { city } from "./city.js";
 import { actors } from "./actors.js";
 import { ui } from "./ui.js";
@@ -42,16 +43,20 @@ const s = create(),
 async function boot() {
   let [env, ...models] = await Promise.all([
     new HDRLoader().loadAsync("/sunset.hdr"),
-    ...["e30-coupe", "rain-city-protagonist", "rain-city-pedestrian"].map((f) =>
-      loader.loadAsync("/" + f + ".glb"),
-    ),
+    ...[
+      "e30-coupe",
+      "rain-city-protagonist",
+      "rain-city-pedestrian",
+      "shrub",
+    ].map((f) => loader.loadAsync("/" + f + ".glb")),
   ]);
-  const sea = coast(scene, env);
+  const { sea, sun } = coast(scene, env);
   await ready();
-  const animateCity = city(scene, s);
+  const animateCity = city(scene, s, models[3].scene.children[0]);
   jump(s, ["#king", "#mills"].indexOf(location.hash) + 1);
   animateCity();
   const probe = reflections(scene, renderer, models[0].scene, sea);
+  const focusSun = sunlight(scene, renderer, sun);
   const render = lens(renderer, scene, camera);
   let showcase = false;
   const effects = extras(scene, s),
@@ -86,7 +91,13 @@ async function boot() {
       jump(s, n % 3);
       s.hidden = showcase = n >= 3;
       if (n === 5) Object.assign(s.car, { x: 396, z: -53, a: 0.04 });
-      if (n === 4) s.trams[0].x = -333;
+      if (n === 4) {
+        Object.assign(s.trams[0], { x: -343, dwell: 6 });
+        const leadCar = s.traffic.find(
+          (t) => t.axis && t.lane === -300 && t.dir === 1,
+        );
+        Object.assign(leadCar, { x: -310, along: -310 });
+      }
       for (let key in k) k[key] = false;
       yaw = s.car.a;
       view = pitch = offset = 0;
@@ -162,9 +173,11 @@ async function boot() {
       effects(dt);
       update(dt, k);
       probe(s.car);
+      s.trams.forEach((t, i) => streetcarPositions.value.setComponent(i, t.x));
       beams.value.set(s.car.x, s.car.z, Math.sin(s.car.a), -Math.cos(s.car.a));
       let o = s.foot ? s.person : s.car,
         speed = s.foot ? 0 : Math.abs(o.v);
+      focusSun(o);
       if (!s.foot) {
         yaw += angle(o.a - yaw) * Math.min(dt * 6.6, 1);
         if (!drag) {
@@ -224,7 +237,7 @@ async function boot() {
     }
     wasPaused = s.paused;
     hud.draw(camera, yaw, dt);
-    render();
+    render(showcase);
     document.getElementById("load")?.remove();
     requestAnimationFrame(frame);
   }

@@ -326,6 +326,10 @@ export function step(s, k, dt, yaw) {
     }
   }
   for (const t of s.trams) {
+    if (t.dwell > 0) {
+      t.dwell -= dt;
+      continue;
+    }
     const next = t.x + dt * t.dir * t.v;
     const blocked = (o, w, h) => overlaps(t, o, w, h, next);
     if (
