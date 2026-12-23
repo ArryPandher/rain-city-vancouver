@@ -115,10 +115,10 @@ export function create() {
         lane = (axis ? (i % 7) - 6 : (i % 9) - 4) * 100,
         along = axis
           ? ((i * 181) % 790) - 395
-          : i === 4
-            ? 355
-            : i === 22
-              ? 247
+          : i === 22
+            ? 430
+            : i === 4
+              ? 355
               : ((i * 137) % 570) - 585;
       return {
         axis,

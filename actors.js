@@ -4,7 +4,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { texture, flare, pi, rand } from "./geometry.js";
-import { dist, blocks } from "./sim.js";
+import { dist, blocks, obstacles } from "./sim.js";
 const shadowMap = texture(128, 128, (c) => {
   let g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
   g.addColorStop(0, "#000e");
@@ -34,6 +34,10 @@ function carModel(model) {
     let mat = m.material,
       name = mat.name;
     if (mat.name.endsWith("PAINT")) mat.envMapIntensity = 0.62;
+    if (name.endsWith("TAILLIGHT_REFLECTOR")) {
+      mat.emissiveIntensity = 0.85;
+      mat.emissive.set(0xff240e);
+    }
     if (mat.transmission) {
       mat.transmission = 0;
       mat.transparent = true;
@@ -46,10 +50,10 @@ function carModel(model) {
       mat.clearcoat = 1;
     }
     if (name.endsWith("WINDOWS")) {
-      mat.color.set(0x1b2734);
+      mat.color.set(0x273432);
       mat.opacity = 1;
-      mat.roughness = 0.13;
-      mat.metalness = 0.55;
+      mat.roughness = 0.055;
+      mat.metalness = 0.8;
     }
   });
   model.updateMatrixWorld();
@@ -98,12 +102,19 @@ function carModel(model) {
     c.fillStyle = "#e7dfcc";
     c.fillRect(0, 0, 512, 128);
     c.fillStyle = "#273350";
-    c.font = "bold 98px monospace";
+    c.font = "bold 76px monospace";
     c.textAlign = "center";
-    c.fillText("INL  604", 256, 97, 468);
+    c.fillText("INL  604", 256, 99, 420);
+    c.font = "bold 23px Georgia";
+    c.fillStyle = "#3f668d";
+    c.fillText("Beautiful British Columbia", 256, 23);
+    c.fillStyle = "#e8a427";
+    c.beginPath();
+    c.arc(256, 68, 18, 0, 2 * pi);
+    c.fill();
   });
   let mesh = new T.Mesh(
-    new T.PlaneGeometry(0.47, 0.118),
+    new T.PlaneGeometry(0.398, 0.148),
     new T.MeshBasicMaterial({ map: plate }),
   );
   mesh.position.set(0, 0.615, 2.174);
@@ -111,6 +122,8 @@ function carModel(model) {
   return {
     car,
     update(c, dt, k) {
+      model.getObjectByName("Object_10").material.emissiveIntensity =
+        k.down || k.brake ? 4.1 : 0.85;
       car.position.set(c.x, 0.03, c.z);
       car.rotation.y = -c.a;
       model.rotation.z = 0.026 * c.steer * Math.min(1, Math.abs(c.v) / 12);
@@ -118,7 +131,7 @@ function carModel(model) {
         w.spin.rotation.x += (dt * c.v) / 0.31;
         if (w.front) w.pivot.rotation.y = -c.steer * 0.44;
       }
-      for (let l of lights) l.scale.setScalar(k.down || k.brake ? 2.56 : 1.11);
+      for (let l of lights) l.scale.setScalar(k.down || k.brake ? 1.68 : 0.54);
     },
   };
 }
@@ -210,8 +223,37 @@ export function actors(scene, s, model, male, female) {
     patrol.add(light);
     return flare(patrol, 0.28 * side, 1.66, 0, 4, light.material.color);
   });
+  // Reuse the detailed coupe for close traffic and curbside parking.
+  function coupe(color) {
+    const car = main.car.clone();
+    for (const id of [4, 10]) {
+      const mesh = car.getObjectByName("Object_" + id);
+      mesh.material = mesh.material.clone();
+      if (id === 4) mesh.material.color.set(color);
+      else mesh.material.emissiveIntensity = 0.32;
+    }
+    return car;
+  }
+  for (const [x, z, c] of [
+    [234, -91.62, 0x516375],
+    [261, -91.62, 0x283138],
+    [243, -108.46, 0xebd4bf],
+    [277, -108.46, 0x3a2624],
+  ]) {
+    const car = coupe(c);
+    car.position.set(x, 0.018, z);
+    car.rotation.y = z > -100 ? -pi / 2 : pi / 2;
+    obstacles.push([x, z, 2.14, 0.91]);
+    scene.add(car);
+  }
   const cars = s.traffic.map((t, i) => {
-    let m = types[i % 6].clone();
+    let m =
+      i === 22 || i === 4
+        ? coupe(i === 22 ? 0x526373 : 0xcfc4bf)
+        : types[i % 6].clone();
+    if (i === 22 || i === 4)
+      for (const side of [-1, 1])
+        flare(m, 0.54 * side, 0.6, -2.25, 1.32, 0xffddae);
     scene.add(m);
     return m;
   });
@@ -241,7 +283,7 @@ export function actors(scene, s, model, male, female) {
       z: 13.2 + (i % 3) * 1.28,
       origin: -263 + 68 * (i % 4),
       a: pi / 2,
-      offset: i * 33.2,
+      offset: i * 33.2 + 18,
       v: 1.17 + (i % 4) * 0.11,
     });
   return (dt, k) => {

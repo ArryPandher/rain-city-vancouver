@@ -49,3 +49,11 @@ See [credits](CREDITS.md) for art and software attribution.
 Press **1** for the suspension bridge, **2** for Canada Place or **3** for Gastown. The same numbers work as URL fragments. These enter free roam and preserve earnings and pickups. Use G to leave a running contract before travelling. H hides the HUD, mission graphics and teal markers. Drag to look around. C changes cameras in the car and switches between first and third person on foot. F returns you to the coupe from either walking arrival point.
 
 The sunset horizon uses a Vancouver photographic panorama. The nearby buildings, quay, vehicles and street furnishings are rendered in 3D. Windows use images projected onto virtual rooms. These are exterior scenes and the landmark placements are fictionalized. Occasional texture repetition, object clipping, pedestrian overlap and shader compilation pauses are possible.
+
+### Lighting and scene study
+
+The three stops share a continuous world. The light blends into blue hour as you approach Water Street. Walking away reverses the transition. The sky, fog, direct sun and ambient light respond together. On WebGL 2 devices with floating point render targets the camera combines depth-based contact shadows, HDR glow, highlight rolloff and fine grain. Other devices use the direct renderer.
+
+Photo references guided the [bridge tower and signals](https://commons.wikimedia.org/wiki/File:BC99nRoad-LionsGateBridgeInterior_%2835777852312%29.jpg), [Canada Place rigging and terraces](https://commons.wikimedia.org/wiki/File:Vancouver_%28BC%2C_Canada%29%2C_Canada_Place_--_2022_--_1847.jpg) and [Steam Clock at night](https://commons.wikimedia.org/wiki/File:Gastown_Steam_Clock_at_Night.jpg). The bridge keeps the game's four lanes. The clock mechanism is decorative and animated. The launch rocks at anchor and cannot be boarded.
+
+After building, run `npm run showcase` to exercise the scene shortcuts, cameras and vehicle re-entry offline and save all three gameplay views to `views/`.

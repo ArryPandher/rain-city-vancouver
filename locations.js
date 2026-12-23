@@ -10,8 +10,8 @@ export const locations = [
   {
     name: "Gastown",
     car: [209.7, -92.3, Math.PI / 2],
-    walk: [212.2, -91.35, 2.11],
-    pitch: -0.175,
+    walk: [212.33, -91.2, 1.865],
+    pitch: -0.166,
   },
 ];
 export function visit(s, index) {

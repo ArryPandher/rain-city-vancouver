@@ -1,3 +1,4 @@
+import { optics } from "./optics.js";
 import "./assets.js";
 import { locations, visit } from "./locations.js";
 import { landmarks } from "./landmarks.js";
@@ -59,6 +60,7 @@ async function boot() {
     m.receiveShadow = true;
     m.castShadow = !m.material.transparent && !m.material.isMeshBasicMaterial;
   });
+  const renderFrame = optics(renderer, scene, camera);
   let wasPaused = false,
     yaw = 0,
     pitch = 0,
@@ -173,7 +175,7 @@ async function boot() {
         d = s.foot ? (s.firstPerson ? 0 : 3.5) : [6.35, 9.5, -0.97][view],
         h = s.foot ? (s.firstPerson ? 1.71 : 1.28) : view === 2 ? 1.43 : 0.84;
       let elev =
-        (s.foot ? (s.firstPerson ? 0.087 : 0.18) : [0.236, 0.32, 0.12][view]) +
+        (s.foot ? (s.firstPerson ? 0.087 : 0.18) : [0.195, 0.32, 0.12][view]) +
         pitch;
       let dx = -Math.sin(a) * Math.cos(elev),
         dz = Math.cos(a) * Math.cos(elev);
@@ -203,7 +205,8 @@ async function boot() {
       camera.position.y += s.impact * Math.sin(now * 0.163) * 0.27;
       camera.rotation.order = "YXZ";
       camera.rotation.y = -a;
-      camera.rotation.x = -elev + (s.foot ? 0.087 : view === 2 ? 0 : 0.134);
+      camera.rotation.x =
+        -elev + (s.foot ? 0.087 : view === 2 ? 0 : view === 0 ? 0.121 : 0.134);
       camera.rotation.z = s.foot ? 0 : -o.steer * speed * 0.001;
       camera.fov +=
         ((s.foot
@@ -222,7 +225,7 @@ async function boot() {
     }
     wasPaused = s.paused;
     hud.draw(camera, yaw, dt);
-    renderer.render(scene, camera);
+    renderFrame();
     document.getElementById("load")?.remove();
     requestAnimationFrame(frame);
   }

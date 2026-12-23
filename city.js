@@ -1,3 +1,4 @@
+import { portals } from "./span.js";
 import { waterfront, bridgeDetail } from "./waterfront.js";
 import { oldBlock, waterStreet } from "./gastown.js";
 import { stone, curtain, patina, mineral } from "./surfaces.js";
@@ -18,7 +19,7 @@ import {
   flush,
   flare,
 } from "./geometry.js";
-const steel = 0x286062,
+const steel = 0x417e74,
   dark = 0x22333c,
   ivory = 0xfff2d5;
 function bridge(scene, x) {
@@ -45,7 +46,7 @@ function bridge(scene, x) {
       sphere(0xff623c, X, 65, z, 0.45, 0.58, 0.45, lit);
       flare(scene, X, 65, z, 5, 0xff4020);
       if (side === 1) {
-        for (let h of [12, 30, 48, 60]) {
+        for (let h of [30, 48, 60]) {
           box(steel, 0, h, z, 18, 1.4, 2.4);
           for (let d of [-1, 1]) {
             box(0x457577, 0, h + 0.65, z + d * 1.22, 18, 0.17, 0.13);
@@ -82,20 +83,7 @@ function bridge(scene, x) {
       box(0xffd58c, X, y + 0.38, z, 0.17, 0.18, 0.17, lit);
     }
   }
-  if (!x) {
-    sign("↑   Downtown", 3.6, 10.45, 445.5, 6.8, 1.9);
-    sign(
-      "Stanley Park   ↑",
-      -3.6,
-      10.45,
-      154.5,
-      6.8,
-      1.9,
-      "#185448",
-      "#fff",
-      pi,
-    );
-  }
+  if (!x) portals(scene);
 }
 function streets() {
   for (let [x, z, X, Z] of roads) {
@@ -114,6 +102,7 @@ function streets() {
       );
     for (let l = 0; l < len; l += 100) {
       let span = vertical && z === 0;
+      if (span && !x) continue;
       if (!vertical && z === -100 && x + l >= 100) continue;
       for (let s of [-1, 1]) {
         mark(s * 0.16, l + 50, 0.11, span ? 100 : 79, 0xe6ad4a);

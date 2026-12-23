@@ -1,3 +1,5 @@
+import { heritage } from "./heritage.js";
+import { hems, terrace, launch } from "./pier.js";
 import * as T from "three";
 import { surface } from "./surfaces.js";
 import { pi, texture } from "./geometry.js";
@@ -15,7 +17,7 @@ function place(scene, model, x, y, z, scale, rotation = 0) {
   parent.position.set(x, y, z);
   parent.scale.set(...scale);
   parent.rotation.y = rotation;
-  model.scene.updateMatrixWorld(true);
+  parent.updateMatrixWorld(true);
   model.scene.traverse((m) => {
     if (!m.isMesh) return;
     const mat = m.material;
@@ -28,7 +30,8 @@ function place(scene, model, x, y, z, scale, rotation = 0) {
     if (mat.name === "fabric") {
       mat.color.set(0xcfc6bf);
       mat.side = T.DoubleSide;
-      mat.emissive.set(0x483f48);
+      mat.emissive.set(0x292329);
+      hems(m);
     }
     if (mat.name === "glow") {
       mat.emissive.set(0xffc072);
@@ -68,8 +71,8 @@ function place(scene, model, x, y, z, scale, rotation = 0) {
       if (mat.name === "glass" && scale[1] < 1) {
         mat.emissiveMap = materials.windows;
         mat.emissive.set(0xffcb88);
-        mat.emissiveIntensity = 0.76;
-        mat.color.set(0x7092a2);
+        mat.emissiveIntensity = 0.13;
+        mat.color.set(0x495f6c);
         mat.roughness = 0.25;
       }
       if (mat.name === "granite") mat.color.set(0xa29991);
@@ -99,6 +102,7 @@ function clock(scene, model) {
     z = -88.1;
   place(scene, model, x, 0.13, z, [1.08, 1.08, 1.08]);
   model.scene.getObjectByName("gastown-steam-clock-0-glow").visible = false;
+  model.scene.getObjectByName("gastown-steam-clock-0-brick").visible = false;
   obstacles.push([x, z, 0.51, 0.51]);
   const face = texture(512, 512, (c) => {
     c.translate(256, 256);
@@ -214,7 +218,7 @@ function clock(scene, model) {
       );
       p.scale.setScalar(0.38 + u * 1.72);
       p.material.opacity =
-        0.83 * (1 - u) ** 1.4 * (0.7 + 0.3 * Math.sin(t * 2 - u * 7));
+        0.51 * (1 - u) ** 1.4 * (0.7 + 0.3 * Math.sin(t * 2 - u * 7));
     });
 }
 export async function landmarks(scene, loader) {
@@ -228,6 +232,7 @@ export async function landmarks(scene, loader) {
     ].map((n) => loader.loadAsync("/" + n + ".glb")),
   );
   place(scene, pier, -164, -0.8, 106, [0.57, 0.74, 0.57], pi);
+  terrace(scene, maple);
   place(scene, centre, 35, 0, -50, [0.615, 0.85, 0.61]);
   place(scene, marine, -154, 0, -51, [1, 1, 1]);
   const trees = [];
@@ -254,9 +259,13 @@ export async function landmarks(scene, loader) {
     scene.add(tree);
     trees.push(tree);
   }
-  const tick = clock(scene, timer);
+  const tick = clock(scene, timer),
+    turn = heritage(scene),
+    bob = launch(scene);
   return (t, o) => {
     tick(t);
+    turn(t);
+    bob(t);
     for (const tree of trees)
       tree.visible =
         Math.hypot(tree.position.x - o.x, tree.position.z - o.z) < 85;

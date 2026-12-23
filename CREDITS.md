@@ -4,7 +4,7 @@ Original game code and procedural world for this prototype. The following licens
 
 * Coupe — [FREE] BMW M3 E30 by Martin Trafas (Bexxie / TinoD2), https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. The pedrosoandre/carros distribution at 2d18dfd9db96bbf0d9cffa949deaf7f571388cbf welded, simplified, pruned and meshopt-compressed the model. Rain City resized and repacked textures. Inlet changes paint, lights, plate, glass and wheel transforms at runtime. No endorsement implied. Vehicle marks belong to their owners.
 * Driver and pedestrian — CC0 CharacterCreator / MakeHuman exports from Rain City. Clothing colours and animations controlled in game. https://github.com/kblood/CharacterCreator
-* Asphalt 02, Belfast Sunset PureSky and Tree Small 02 — Poly Haven, CC0 https://polyhaven.com/ . Includes the Rain City colour and alpha atlas derived from Tree Small 02.
+* Asphalt 02, Belfast Sunset PureSky and Tree Small 02 — Poly Haven, CC0 https://polyhaven.com/ . Includes the Rain City Cordova aggregate crop of Asphalt 02 and the colour and alpha atlas derived from Tree Small 02.
 * Barlow and Barlow Condensed by Jeremy Tribby (SIL OFL 1.1). Three.js (MIT), including GLTFLoader, Reflector and the meshoptimizer decoder by Arseny Kapoulkine (MIT).
 
 The MIT License

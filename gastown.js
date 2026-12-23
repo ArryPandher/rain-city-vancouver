@@ -30,10 +30,11 @@ const murals = ["gastown-lofts", "gastown-arches", "palms-sash"].map(
   },
 );
 // A perspective-dependent view through a row of shop windows into a box-shaped interior.
+const opposite = surface("gastown-lofts");
 function room(file) {
   const panorama = surface(file);
   return new T.ShaderMaterial({
-    uniforms: { pano: { value: panorama } },
+    uniforms: { facade: { value: opposite }, pano: { value: panorama } },
     vertexShader: `varying vec2 v;varying vec3 eye;
  void main(){
   v=uv;mat4 m=modelMatrix*instanceMatrix;
@@ -41,7 +42,7 @@ function room(file) {
   eye=mat3(inverse(m))*(world.xyz-cameraPosition);
   gl_Position=projectionMatrix*viewMatrix*world;
  }`,
-    fragmentShader: `varying vec2 v;varying vec3 eye;uniform sampler2D pano;
+    fragmentShader: `varying vec2 v;varying vec3 eye;uniform sampler2D pano,facade;
  void main(){
  vec3 p=vec3(v-.5,.5);
  vec3 inv=1./eye;
@@ -50,7 +51,11 @@ function room(file) {
  vec3 dir=normalize(hit*vec3(3.6,1.,1.9)+vec3(0.,.09,0.));
  vec3 image=texture2D(pano,vec2(atan(dir.x,-dir.z)/6.283+.5,.5+asin(dir.y)/3.1416)).rgb;
  vec3 tint=vec3(.034,.048,.071)*pow(1.+normalize(eye).z,2.);
- gl_FragColor=vec4(image*vec3(1.24,.73,.44)+tint+.008,1.);
+ vec2 street=v+eye.xy/max(.02,abs(eye.z))*vec2(1.5,1.16);
+ street.x+=.007*sin(v.y*26.+v.x*9.);
+ vec3 reflected=texture2D(facade,vec2(street.x*.71,-.10+street.y*.28)).rgb;
+ float fresnel=.046+.74*pow(1.-abs(normalize(eye*vec3(3.6,1.,1.9)).z),4.);
+ gl_FragColor=vec4(mix(image*vec3(1.24,.73,.44),reflected*vec3(.32,.36,.51),fresnel)+tint+.006,1.);
  #include <colorspace_fragment>
  }`,
   });
