@@ -4,11 +4,11 @@ let html = read("dist/index.html", "utf8");
 const files = {};
 for (const file of readdirSync("public"))
   files["/" + file] = binary("public/" + file);
-const init = `globalThis.inletFiles={};for(let [name,raw] of Object.entries(${JSON.stringify(files)})){
+const init = `globalThis.torontoFiles={};for(let [name,raw] of Object.entries(${JSON.stringify(files)})){
  const str=atob(raw),buf=new Uint8Array(str.length)
  for(let i=0;i<str.length;i++)buf[i]=str.charCodeAt(i)
  const type=name.endsWith('jpg')?'image/jpeg':name.endsWith('webp')?'image/webp':'application/octet-stream'
- inletFiles[name]=URL.createObjectURL(new Blob([buf],{type}))
+ torontoFiles[name]=URL.createObjectURL(new Blob([buf],{type}))
 }`;
 html = html.replace(
   /<link rel="stylesheet"[^>]*href="([^"]+)">/,
@@ -38,4 +38,4 @@ html = html.replace(
       .replaceAll("<", "&lt;") +
     "</pre></body>",
 );
-writeFileSync("Inlet.html", html);
+writeFileSync("TorontoDrive.html", html);

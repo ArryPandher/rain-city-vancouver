@@ -18,82 +18,6 @@ import {
 const steel = 0x286062,
   dark = 0x22333c,
   ivory = 0xfff2d5;
-function bridge(scene, x) {
-  for (let side of [-1, 1]) {
-    const X = x + side * 9;
-    box(steel, X, 0.36, 300, 0.38, 0.72, 574);
-    for (let h of [0.87, 1.12]) box(dark, X, h, 300, 0.13, 0.09, 574);
-    for (let z = 15; z < 586; z += 3) box(steel, X, 0.68, z, 0.15, 1.35, 0.15);
-    for (let z = 30; z < 586; z += 35) {
-      let t = X - side * 3;
-      beam(dark, [X, 0, z], [X, 8, z], 0.135);
-      beam(dark, [X, 7.96, z], [t, 8.65, z], 0.11);
-      box(0xffdfa3, t, 8.6, z, 1.1, 0.12, 0.36, lit);
-      if (x === 0) flare(scene, t, 8.49, z, 4, 0xffb067);
-    }
-    if (x) continue;
-    for (let z of [155, 445]) {
-      for (let dx of [-0.84, 0.84])
-        for (let dz of [-1.2, 1.2])
-          box(steel, X + dx, 32, z + dz, 0.44, 64, 0.48);
-      box(0x21484d, X, 32, z, 1.56, 64, 2.25);
-      for (let h = 1; h < 64; h += 3) box(steel, X, h, z, 2.25, 0.28, 3.06);
-      box(steel, X, 64, z, 2.65, 1.4, 3.5);
-      sphere(0xff623c, X, 65, z, 0.45, 0.58, 0.45, lit);
-      flare(scene, X, 65, z, 5, 0xff4020);
-      if (side === 1) {
-        for (let h of [12, 30, 48, 60]) {
-          box(steel, 0, h, z, 18, 1.4, 2.4);
-          for (let d of [-1, 1]) {
-            box(0x457577, 0, h + 0.65, z + d * 1.22, 18, 0.17, 0.13);
-            for (let k = -8; k < 8; k += 2)
-              beam(
-                dark,
-                [k, h - 0.62, z + d * 1.22],
-                [k + 2, h + 0.62, z + d * 1.22],
-                0.13,
-              );
-            if (h < 60)
-              beam(
-                steel,
-                [8 * d, h, z],
-                [-8 * d, h + (h === 48 ? 12 : 18), z],
-                0.72,
-                matte,
-                new T.BoxGeometry(),
-              );
-          }
-        }
-      }
-    }
-    const height = (z) =>
-      z < 155
-        ? 2 + 61 * (z / 155) ** 1.6
-        : z > 445
-          ? 2 + 61 * ((600 - z) / 155) ** 1.6
-          : 9 + 54 * ((z - 300) / 145) ** 2;
-    for (let z = 0; z < 600; z += 5) {
-      let y = height(z);
-      beam(steel, [X, y, z], [X, height(z + 5), z + 5], 0.64);
-      beam(steel, [X, 0.9, z], [X, y, z], 0.092);
-      box(0xffd58c, X, y + 0.38, z, 0.17, 0.18, 0.17, lit);
-    }
-  }
-  if (!x) {
-    sign("↑   Downtown", 3.6, 10.45, 445.5, 6.8, 1.9);
-    sign(
-      "Stanley Park   ↑",
-      -3.6,
-      10.45,
-      154.5,
-      6.8,
-      1.9,
-      "#185448",
-      "#fff",
-      pi,
-    );
-  }
-}
 function streets() {
   for (let [x, z, X, Z] of roads) {
     const vertical = x === X,
@@ -110,12 +34,13 @@ function streets() {
         matte,
       );
     for (let l = 0; l < len; l += 100) {
-      let span = vertical && z === 0;
+      if (vertical && x===400 && z+l>=-200) continue;
+      let span = !vertical && z===0;
       for (let s of [-1, 1]) {
-        mark(s * 0.16, l + 50, 0.11, span ? 100 : 79, 0xe6ad4a);
+        mark(s * 0.16, l + 50, 0.11, span ? 100 : 79, 0xc09b58);
         mark(s * 8.25, l + 50, 0.16, span ? 100 : 79, 0xcdc6bb);
         for (let k = 13; k < 90; k += 8)
-          mark(s * 4.85, l + k, 0.115, 3.7, 0xeeeeea);
+          mark(s * 4.85, l + k, 0.115, 3.7, 0xb6b7b9);
         if (!span) {
           for (let k = -7; k <= 7; k++)
             mark(k, l + (s > 0 ? 90 : 10), 0.51, 2.2, 0xbcb9b0);
@@ -258,20 +183,10 @@ shops.map = shops.emissiveMap = texture(1024, 128, (ctx, w, h) => {
 });
 shops.map.wrapS = shops.map.wrapT = T.RepeatWrapping;
 function district() {
-  let names = [
-    "NORTH  /  09",
-    "PACIFIC   鮨",
-    "HOTEL   WEST",
-    "CORDOVA",
-    "B U R R A R D",
-    "NIGHT OWL",
-    "ORCA   COFFEE",
-    "WATER ST",
-    "MOTEL",
-    "KITS  STUDIO",
-  ];
-  for (let { x, z, park } of blocks) {
-    box(0x99908a, x, 0.05, z, 81, 0.16, 81);
+  let names = ["S P A D I N A","LATE   PLATE","HUDSON   HOTEL","KINETIC","BAY   EXCHANGE","RICHMOND","LOON   COFFEE","ADELAIDE","STUDIO  416","NORTH  LINE"];
+  for (let { x, z, park,mill } of blocks) {
+    if(mill){distillery(x,z);continue;}
+    box(0x787779, x, 0.05, z, 81, 0.16, 81);
     for (let i = -40; i <= 40; i += 4)
       for (let s of [-38, 38]) {
         box(0x706963, x + i, 0.134, z + s, 0.034, 0.01, 5);
@@ -279,7 +194,7 @@ function district() {
       }
     if (park) box(0x536242, x, 0.14, z, 69, 0.12, 69);
     else {
-      let brick = x > 100 && z > -240;
+      let brick = x > 200 && z > -310;
       box(0x5a6771, x, 3, z, 70, 6, 70, shops);
       for (let side of [-1, 1]) {
         box(dark, x + side * 35, 4.6, z, 2.7, 0.42, 70);
@@ -326,7 +241,10 @@ function district() {
       }
       for (let a of [-1, 1])
         for (let b of [-1, 1]) {
-          let height = brick ? 10 + rand() * 12 : 10 + rand() ** 2 * 112;
+          let height=brick?12+rand()*10:17+rand()**1.8*85;
+          if(Math.abs(x)<185 && z<-145)height*=1.56;
+          if(z===-50 && x<200)height*=.62;
+          if(z===-150 && x< -100)height*=.48;
           tower(
             x + 17 * a,
             z + 17 * b,
@@ -337,140 +255,20 @@ function district() {
           );
         }
     }
-    for (let i of [-31, 0, 31])
+    if(!park) for (let i of [-31, 0, 31])
       for (let s of [-38, 38]) tree(x + i, z + s, 6 + rand() * 5);
-    for (let s of [-39, 39]) {
-      let X = x + s,
-        Z = z + s;
-      beam(dark, [X, 0, Z], [X, 6, Z], 0.16);
-      beam(dark, [X, 5.8, Z], [X + Math.sign(s) * 9, 5.8, Z], 0.13);
-      box(0x222328, X + Math.sign(s) * 7, 5.3, Z, 1.44, 0.65, 0.55);
-      sphere(0x78ffce, X + Math.sign(s) * 7.42, 5.3, Z, 0.32, 0.32, 0.6, lit);
-    }
-  }
-  for (let x = -350; x < 400; x += 100)
-    for (let z of [650, 750]) {
-      box(0x445943, x, 0.02, z, 80, 0.12, 80);
-      for (let i = 0; i < 31; i++) {
-        let X = x + rand() * 70 - 35,
-          Z = z + rand() * 70 - 35;
-        tree(X, Z, 9 + rand() * 12);
-        obstacles.push([X, Z, 0.22, 0.22]);
-      }
-    }
-}
-function harbour(scene) {
-  // Convention pier and five tensile roofs
-  box(0x555962, -122, 2, 59, 77, 4, 86);
-  for (let i = -158; i <= -85; i += 4)
-    box(0x989898, i, 2, 15.8, 0.48, 4.2, 0.6);
-  for (let s of [-1, 1]) {
-    box(dark, -122 + 39 * s, 2.7, 60, 1, 0.52, 86);
-    for (let z = 17; z < 101; z += 4)
-      box(0x776961, -122 + 38.6 * s, 2, z, 0.63, 4.3, 0.53);
-  }
-  sign("CANADA   PLACE", -161.25, 3.6, 42, 17, 1.4, "#293c47", "#fff", -pi / 2);
-  box(0x9ecde3, -122, 6, 59, 70, 6, 80, faces[0]);
-  for (let i = 0; i < 5; i++) {
-    let x = -151 + i * 14.5;
-    beam(ivory, [x, 9, 54], [x, 38, 54], 0.43);
-    for (let s of [-1, 1]) {
-      const g = new T.PlaneGeometry(1, 1, 20, 20),
-        p = g.attributes.position;
-      for (let j = 0; j < p.count; j++) {
-        let u = p.getX(j) + 0.5,
-          v = p.getY(j) + 0.5;
-        p.setXYZ(
-          j,
-          x + (u - 0.5) * (1 + 14 * v),
-          10 + 27 * (1 - v) ** 2 + 3 * Math.sin(u * pi) * v,
-          54 + s * (39 * v - 5 * Math.sin(v * pi)),
-        );
-      }
-      g.computeVertexNormals();
-      scene.add(
-        new T.Mesh(
-          g,
-          new T.MeshStandardMaterial({
-            color: ivory,
-            side: T.DoubleSide,
-            emissive: 0xffae7d,
-            emissiveIntensity: 0.39,
-          }),
-        ),
-      );
-    }
-  }
-  // Observatory and stadium
-  const globe = new T.IcosahedronGeometry(24, 3);
-  let dome = new T.Mesh(
-    globe,
-    new T.MeshStandardMaterial({
-      metalness: 0.72,
-      roughness: 0.22,
-      color: 0xccdded,
-      flatShading: true,
-    }),
-  );
-  dome.position.set(265, 25, -650);
-  scene.add(dome);
-  let frame = new T.LineSegments(
-    new T.WireframeGeometry(globe),
-    new T.LineBasicMaterial({ color: ivory }),
-  );
-  frame.position.copy(dome.position);
-  scene.add(frame);
-  box(dark, 265, 3, -647, 58, 7, 65);
-  sphere(0xece3d9, 90, 9, -676, 178, 54, 123);
-  for (let i = 0; i < 42; i++) {
-    let a = (i * pi) / 21,
-      X = Math.cos(a) * 80,
-      Z = Math.sin(a) * 56;
-    beam(
-      ivory,
-      [90 + X * 0.92, 0, -676 + Z * 0.92],
-      [90 + X, 49, -676 + Z],
-      0.84,
-    );
-    beam(
-      ivory,
-      [90 + X, 49, -676 + Z],
-      [90 + X * 0.45, 32, -676 + Z * 0.45],
-      0.19,
-    );
-  }
-  // Harbour Centre
-  beam(0x96837c, [56, 0, -54], [56, 131, -54], 10);
-  for (let i = 0; i < 7; i++)
-    beam(
-      i % 2 ? 0xffc385 : dark,
-      [56, 124 + i, -54],
-      [56, 125 + i, -54],
-      26 + i * 1.3,
-      i % 2 ? lit : matte,
-    );
-  beam(dark, [56, 130, -54], [56, 164, -54], 1);
-  for (let z of [-612, 12, 588, 812])
-    for (let x = -400; x <= 400; x += 4) {
-      if ((z === 12 || z === 588) && (Math.abs(x) < 12 || x >= 388)) continue;
-      box(dark, x, 0.5, z, 0.1, 1, 0.1);
-      for (let y of [0.55, 1]) box(steel, x, y, z, 4, 0.064, 0.084);
-    }
-  for (let i = 0; i < 33; i++) {
-    let x = rand() * 600 - 290,
-      z = rand() * 420 + 99;
-    if (Math.abs(x) < 27) continue;
-    sphere(ivory, x, 0.04, z, 3, 2, 10);
-    box(dark, x, 1, z, 2, 0.9, 4);
-    beam(ivory, [x, 1, z], [x, 14, z], 0.12);
-    beam(ivory, [x, 14, z], [x, 1, z + 4], 0.045);
+    if (z===-250 || z===-350) kingLights(x,z);
   }
 }
-export function city(scene) {
-  streets();
-  bridge(scene, 0);
-  bridge(scene, 400);
-  district();
-  harbour(scene);
-  flush(scene);
+import {distillery, millLane} from "./mills.js";
+import {kingLights, tracks, streetcars} from "./king.js";
+import {waterfront} from "./quay.js";
+export function city(scene,s){
+ streets();
+ district();
+ waterfront(scene,tree,faces);
+ tracks();
+ millLane(scene);
+ flush(scene);
+ return streetcars(scene,s);
 }

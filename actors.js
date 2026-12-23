@@ -99,7 +99,7 @@ function carModel(model) {
     c.fillStyle = "#273350";
     c.font = "bold 98px monospace";
     c.textAlign = "center";
-    c.fillText("INL  604", 256, 97, 468);
+    c.fillText("YYZ  416", 256, 97, 468);
   });
   let mesh = new T.Mesh(
     new T.PlaneGeometry(0.47, 0.118),

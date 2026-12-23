@@ -1,9 +1,9 @@
 {
-  "name": "inlet",
+  "name": "toronto-drive",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "vite --port 5317 --strictPort",
+    "dev": "vite --port 5386 --strictPort",
     "build": "vite build && node pack.js",
     "test": "node --test",
     "smoke": "node scripts/smoke.js"

@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import {
-  create,
+  create, jump,
   step,
   angle,
   interact,
@@ -44,12 +44,13 @@ async function boot() {
     ),
   ]);
   coast(scene, env);
-  city(scene);
+  const animateCity=city(scene,s);
+  jump(s,["#king","#mills"].indexOf(location.hash)+1);
   const effects = extras(scene, s),
     update = actors(scene, s, ...models),
     hud = ui(s, scene);
   let wasPaused = false,
-    yaw = 0,
+    yaw = s.car.a,
     pitch = 0,
     offset = 0,
     drag = false,
@@ -72,6 +73,13 @@ async function boot() {
   onkeydown = (e) => {
     if (e.repeat) return;
     hud.audio();
+    if(/^Digit[123]$/.test(e.code)){
+      jump(s,Number(e.code.slice(-1))-1);
+      yaw=s.car.a;
+      view=pitch=offset=0;
+      drag=false;
+      return;
+    }
     if (e.code === "Escape" || e.code === "KeyM") {
       s.paused = !s.paused;
       return;
@@ -95,10 +103,10 @@ async function boot() {
       if (s.phase === "won") {
         s.job = (s.job + 1) % 3;
         restart(s);
-        yaw = offset = 0;
+        yaw=s.car.a; offset=pitch=0;
       } else if (s.phase === "failed") {
         restart(s);
-        yaw = offset = 0;
+        yaw=s.car.a; offset=pitch=0;
       }
     }
     if (bindings[e.code]) k[bindings[e.code]] = true;
@@ -118,7 +126,7 @@ async function boot() {
     if (drag && !s.paused) {
       if (s.foot) yaw += e.movementX * 0.005;
       else offset += e.movementX * 0.005;
-      pitch = clamp(pitch + e.movementY * 0.004, -0.23, 0.68);
+      pitch = clamp(pitch + e.movementY * 0.004, -1.33, 0.72);
     }
   };
   function frame(now) {
@@ -130,6 +138,7 @@ async function boot() {
       let steps = Math.ceil(dt * 120);
       for (let j = 0; j < steps; j++) step(s, k, dt / steps, yaw);
       time.value = s.elapsed;
+      animateCity();
       effects(dt);
       update(dt, k);
       let o = s.foot ? s.person : s.car,
@@ -142,9 +151,9 @@ async function boot() {
         }
       }
       let a = yaw + offset + (k.look ? Math.PI : 0),
-        d = s.foot ? 3.5 : [6.35, 9.5, -0.97][view],
+        d = s.foot ? 3.5 : [7.18, 10.5, -0.97][view],
         h = s.foot ? 1.28 : view === 2 ? 1.43 : 0.84;
-      let elev = (s.foot ? 0.18 : [0.236, 0.32, 0.12][view]) + pitch;
+      let elev = (s.foot ? 0.18 : [0.172, 0.30, 0.12][view]) + pitch;
       let dx = -Math.sin(a) * Math.cos(elev),
         dz = Math.cos(a) * Math.cos(elev);
       for (let r = 0.35; r < d; r += 0.25)
@@ -173,14 +182,14 @@ async function boot() {
       camera.position.y += s.impact * Math.sin(now * 0.163) * 0.27;
       camera.rotation.order = "YXZ";
       camera.rotation.y = -a;
-      camera.rotation.x = -elev + (s.foot ? 0.087 : view === 2 ? 0 : 0.134);
+      camera.rotation.x = -elev + (s.foot ? 0.087 : view === 2 ? 0 : 0.143);
       camera.rotation.z = s.foot ? 0 : -o.steer * speed * 0.001;
       camera.fov +=
         ((s.foot
           ? 57
           : view === 2
             ? 74
-            : 56 + speed * 0.32 + (s.boosting ? 7 : 0)) -
+            : 59 + speed * 0.32 + (s.boosting ? 7 : 0)) -
           camera.fov) *
         Math.min(1, dt * 5);
       camera.updateProjectionMatrix();

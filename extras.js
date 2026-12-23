@@ -2,12 +2,12 @@ import * as T from "three";
 import { dist, tell } from "./sim.js";
 import { flare } from "./geometry.js";
 export const caches = [
-  { x: -148, z: 10, name: "Canada Place" },
-  { x: 266, z: -609, name: "Science World" },
-  { x: 98, z: -610, name: "Stadium" },
-  { x: 212, z: -88, name: "Gastown" },
-  { x: -310, z: 731, name: "Stanley Park" },
-  { x: -8, z: 303, name: "Lions Gate" },
+  {x:-142,z:-34,name:"CN Tower"},
+  {x:-249,z:-13,name:"Dome"},
+  {x:12,z:-324,name:"Bay Street"},
+  {x:388,z:-74,name:"Distillery"},
+  {x:-424,z:15,name:"Marina"},
+  {x:144,z:-465,name:"City Hall"},
 ];
 export const paints = [
   ["Vermilion", 0xdc3012],
@@ -44,7 +44,7 @@ export function toggle(s) {
 export function extras(scene, s) {
   let saved = "";
   try {
-    const v = JSON.parse(localStorage.getItem("inlet.v1"));
+    const v = JSON.parse(localStorage.getItem("toronto-drive.v1"));
     if (
       v &&
       Number.isSafeInteger(v.cash) &&
@@ -112,7 +112,7 @@ export function extras(scene, s) {
     if (saved !== data) {
       saved = data;
       try {
-        localStorage.setItem("inlet.v1", data);
+        localStorage.setItem("toronto-drive.v1", data);
       } catch {}
     }
     let c = s.car;

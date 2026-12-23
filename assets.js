@@ -1,7 +1,7 @@
 import { DefaultLoadingManager } from "three";
 // The single-file export supplies object URLs for the same requests used by Vite.
-if (globalThis.inletFiles) {
+if (globalThis.torontoFiles) {
   DefaultLoadingManager.setURLModifier(
-    (url) => globalThis.inletFiles[url] ?? url,
+    (url) => globalThis.torontoFiles[url] ?? url,
   );
 }

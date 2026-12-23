@@ -5,10 +5,10 @@ export function coast(scene, env) {
   scene.environment = env;
   env.mapping = T.EquirectangularReflectionMapping;
   scene.environmentIntensity = 0.84;
-  scene.fog = new T.FogExp2(0xe4a69a, 0.00117);
-  const sun = new T.DirectionalLight(0xffce97, 3.1);
-  sun.position.set(-300, 180, -550);
-  scene.add(sun, new T.HemisphereLight(0xd7dffc, 0x807094, 1.03));
+  scene.fog = new T.FogExp2(0xe7ac99, 0.00135);
+  const sun = new T.DirectionalLight(0xffc796, 2.6);
+  sun.position.set(480, 140, 216);
+  scene.add(sun, new T.HemisphereLight(0xc5ddff, 0x917589, 1.32));
   const sky = new T.Mesh(
     new T.SphereGeometry(3200, 48, 32),
     new T.ShaderMaterial({
@@ -19,11 +19,12 @@ export function coast(scene, env) {
       fragmentShader: `varying vec3 d;uniform sampler2D env;
  void main(){
  vec3 v=normalize(d);float h=max(0.,v.y);
- vec3 cloud=texture2D(env,vec2(atan(v.z,v.x)/6.28318+.5,.51+asin(h)*.3183)).rgb;
- float s=distance(v,normalize(vec3(-.36,.145,-1.)));
- vec3 c=mix(vec3(1.4,.48,.24),vec3(.145,.225,.43),smoothstep(.0,.54,h));
- c*=.55+clamp(cloud.g*1.7,0.,1.2);
- c+=vec3(1.,.54,.16)*(.048/(.025+s*s*5.)+10.*(1.-smoothstep(.024,.026,s)));
+ vec3 cloud=texture2D(env,vec2(atan(v.z,v.x)/6.28318+.5,.506+asin(h)*.3183)).rgb;
+ float s=distance(v,normalize(vec3(1.,.121,.39)));
+ vec3 c=mix(vec3(1.2,.49,.234),vec3(.065,.21,.43),smoothstep(.015,.48,h));
+ c=mix(c,vec3(.042,.113,.246),smoothstep(.37,1.,h));
+ c*=.29+clamp(.64*log(1.+cloud.g*2.),0.,1.32);
+ c+=vec3(1.,.51,.145)*(.028/(.022+s*s*5.)+15.*(1.-smoothstep(.019,.021,s)));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,
@@ -31,45 +32,6 @@ export function coast(scene, env) {
   );
   sky.renderOrder = -100;
   scene.add(sky);
-  for (let layer = 0; layer < 2; layer++) {
-    const geo = new T.PlaneGeometry(6283, 650, 880, 66),
-      p = geo.attributes.position,
-      colors = [];
-    for (let i = 0; i < p.count; i++) {
-      let a = p.getX(i) / 1000,
-        h = p.getY(i) + 325,
-        r = 930 + layer * 350 + h * 0.48;
-      let n = 0;
-      for (let f = 1; f < 100; f *= 2)
-        n +=
-          Math.sin(
-            a * 9 * f +
-              layer * 5 +
-              Math.sin((h / 100) * f) +
-              Math.cos(a * 7 * f - h * 0.004 * f),
-          ) * Math.pow(f, -0.83);
-      let y = (0.34 + 0.115 * n + layer * 0.15) * h - 50;
-      p.setXYZ(i, Math.cos(a) * r, y, Math.sin(a) * r);
-      let c = new T.Color(0x665776).lerp(
-        new T.Color(0xac8091),
-        layer * 0.5 + h * 0.00035,
-      );
-      if (y > 300 + 40 * Math.sin(a * 35) + 13 * Math.sin(a * 170))
-        c.set(0xffcfcb);
-      colors.push(c.r, c.g, c.b);
-    }
-    geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
-    let m = new T.Mesh(
-      geo,
-      new T.MeshLambertMaterial({
-        vertexColors: true,
-        side: T.DoubleSide,
-        fog: false,
-      }),
-    );
-    scene.add(m);
-  }
   const load = (name) => {
     const t = new T.TextureLoader().load("/asphalt_02-" + name + ".jpg");
     t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -90,7 +52,7 @@ export function coast(scene, env) {
  varying vec3 pos; varying vec4 vUv;
  void main(){
  vec2 p=pos.xz;
- bool land=abs(p.x)<414.&&((p.y>=-614.&&p.y<=14.)||(p.y>=586.&&p.y<=814.)||(p.y>0.&&p.y<600.&&min(abs(p.x),abs(p.x-400.))<10.));
+ bool land= p.y<=18.;
  vec2 uv=p/5.;
  vec2 n=texture2D(grain,uv).xy-.5;
  float puddle=smoothstep(.37,.64,texture2D(stone,p/38.).r);
@@ -102,13 +64,26 @@ export function coast(scene, env) {
  q+=n*vec2(.019,.09)*(.9-puddle*.55);
  vec3 refl=texture2D(tDiffuse,q).rgb;
  refl+=texture2D(tDiffuse,q+vec2(.0,.012)).rgb;
- c=a*a*vec3(.22,.22,.29)+refl*(.026+.11*f+.13*puddle);
+ float track=abs(mod(p.x+50.,100.)-50.);
+ float side=abs(mod(p.y+50.,100.)-50.);
+ float edge=smoothstep(5.,10.,min(track,side));
+ float rubber=1.-.26*(1.-smoothstep(.05,.5,abs(mod(min(track,side),3.8)-1.7)));
+ c=a*a*vec3(.26,.28,.36)*rubber+refl*(.017+.09*f+.14*puddle);
+ if(p.x>390. && p.x<410. && p.y< -9. && p.y> -191.){
+ vec2 brick=p*vec2(4.,7.);
+ brick.x+=.5*mod(floor(brick.y),2.);
+ float shade=fract(sin(dot(floor(brick),vec2(17.12,53.93)))*434.1);
+ vec2 joint=smoothstep(vec2(.0),fwidth(brick)+.065,abs(fract(brick)-.5));
+ float seam=1.-smoothstep(.40,.495,max(abs(fract(brick.x)-.5),abs(fract(brick.y)-.5)));
+ c=mix(c*.76,c*.59+a*vec3(.43,.19,.105)*(.56+shade*.47),mix(seam,.88,smoothstep(.2,.9,length(fwidth(brick)))));
+ }
+ c*=1.-.4*edge;
  }else{
  vec2 wave=texture2D(grain,p/vec2(68.,13.)+tick*.013).xy-.5;
- q+=vec2(.026,.25)*(wave+n*.2);
- c=vec3(.016,.068,.094)+texture2D(tDiffuse,q).rgb*vec3(.45,.52,.6);
+ q+=vec2(.067,.55)*(wave+n*.43);
+ c=vec3(.008,.049,.074)+vec3(.32,.35,.37)*abs(wave.x+wave.y)+texture2D(tDiffuse,q).rgb*vec3(.45,.52,.6);
  }
- c=mix(c,vec3(.7,.4,.36),smoothstep(280.,1200.,length(cameraPosition-pos)));
+ c=mix(c,vec3(.82,.41,.30),smoothstep(280.,1200.,length(cameraPosition-pos)));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`,

@@ -8,21 +8,21 @@ const $ = (id) => document.getElementById(id);
 function map(canvas, s, o, yaw, g, large = false) {
   const ctx = canvas.getContext("2d"),
     w = canvas.width,
-    scale = large ? w / 1580 : s.foot ? 2.6 : 1.27;
+    scale = large ? w / 1380 : s.foot ? 2.6 : 1.27;
   ctx.fillStyle = "#184554";
   ctx.fillRect(0, 0, w, w);
   ctx.save();
   ctx.translate(w / 2, w / 2);
   ctx.scale(scale, scale);
-  if (large) ctx.translate(0, -100);
+  if (large) ctx.translate(0, 300);
   else {
     ctx.rotate(-yaw);
     ctx.translate(-o.x, -o.z);
   }
   ctx.fillStyle = "#202c38";
-  ctx.fillRect(-414, -614, 828, 628);
+  ctx.fillRect(-614, -614, 1228, 632);
   ctx.fillStyle = "#32564d";
-  ctx.fillRect(-414, 586, 828, 228);
+
   for (let b of blocks) if (b.park) ctx.fillRect(b.x - 40, b.z - 40, 80, 80);
   ctx.lineCap = "round";
   for (let [x, z, X, Z] of roads) {
@@ -56,14 +56,16 @@ function map(canvas, s, o, yaw, g, large = false) {
     ctx.font = "bold 29px Barlow";
     ctx.textAlign = "center";
     for (let [name, x, z] of [
-      ["DOWNTOWN", -94, -355],
-      ["STANLEY PARK", 0, 762],
-      ["BURRARD INLET", 200, 295],
-      ["GASTOWN", 245, -66],
-      ["COAL HARBOUR", -251, 57],
+      ["FINANCIAL DISTRICT", -30, -453],
+      ["2    KING ST", -369, -347],
+      ["3    DISTILLERY", 435, -149],
+      ["1    QUEENS QUAY", -424, 65],
+      ["CN TOWER",-152,-55],
+      ["L A K E   O N T A R I O", 110, 178],
     ])
       ctx.fillText(name, x, z);
   } else for (let t of s.traffic) dot(t, "#fff", 2);
+  for(const t of s.trams)dot(t,"#ff443e",large?7:4);
   if (s.patrol)
     dot(
       s.patrol,
@@ -96,10 +98,11 @@ export function ui(s, scene) {
     `<div id="task"><div id="emblem"></div><div><small id="title"></small><b id="objective"></b></div></div>
  <div id="cash"><b id="balance"></b><small id="clock"></small></div>
  <div id="pin"><b id="distance"></b><i></i></div>
- <div id="nav"><canvas id="map" width="400" height="400"></canvas><div id="area"><b id="zone"></b><small>Vancouver • BC</small></div></div>
+ <div id="nav"><canvas id="map" width="400" height="400"></canvas><div id="area"><b id="zone"></b><small>Toronto • ON</small></div></div>
  <div id="dash"><b id="speed"></b><b id="unit"><span id="gear"></span>KM/H</b><div id="meter"><i id="fill"></i></div><small id="boost"></small></div>
  <div id="guide"></div><div id="notify"></div>
- <div id="pause" hidden><canvas id="big" width="1000" height="1000"></canvas><div><small>Vancouver  /  Paused</small><h1>INLET</h1>
+ <div id="pause" hidden><canvas id="big" width="1000" height="1000"></canvas><div><small>Toronto • ON　 /　 Paused</small><h1>TORONTO DRIVE</h1>
+ <div id="jumps"><small>Restart at</small><p><kbd>1</kbd>Queens Quay　<kbd>2</kbd>King Street　<kbd>3</kbd>Distillery</p></div>
  <p><kbd>W A S D</kbd>Drive or walk</p><p><kbd>Shift</kbd>Boost or sprint</p><p><kbd>Space</kbd>Handbrake</p><p><kbd>F</kbd>Enter or leave coupe</p><p><kbd>Drag</kbd>Look around</p><p><kbd>C</kbd>Camera 　<kbd>Q</kbd>Rear view</p><p><kbd>R</kbd>Recover</p><p><kbd>G</kbd>Free roam / contract</p><p><kbd>P</kbd>Respray ($500)</p><p><kbd>H</kbd>HUD　<kbd>N</kbd>Sound</p>
  <strong>Esc　 Resume</strong></div></div>`;
   let audio = sound();
@@ -187,23 +190,13 @@ export function ui(s, scene) {
               "  LEFT"
           : roam
             ? "Exploring"
-            : "Free roam",
+            : "1   Quay    /    2   King    /    3   Mills",
       );
       set(
         "zone",
-        o.z > 585
-          ? "Stanley Park"
-          : o.z > 14
-            ? o.x > 200
-              ? "Second Narrows"
-              : "Lions Gate Bridge"
-            : o.z < -450
-              ? "False Creek"
-              : o.x > 100
-                ? "Gastown"
-                : o.z > -150
-                  ? "Coal Harbour"
-                  : "Downtown",
+        o.x>300 && o.x<500 && o.z>-200 && o.z< -9 ? "Distillery District" :
+        Math.abs(o.z+300)<23?"King Street":
+        o.z>-12?"Queens Quay":o.z> -106 && o.x<0?"South Core":o.x>199?"Old Town":o.x< -199?"Entertainment District":"Financial District",
       );
       $("dash").hidden = s.foot;
       set("speed", String(speed).padStart(3, "0"));
@@ -245,15 +238,15 @@ export function ui(s, scene) {
                     : "";
       if ($("guide").innerHTML !== message) $("guide").innerHTML = message;
       ring.visible = beacon.visible =
-        !roam && !done && !failed && !back && !s.hidden;
+        !roam && !done && !failed && !back && !s.hidden && (d<110 || active);
       let size = pickup ? 2.7 : 8.2;
       ring.position.set(g.x, 0.28, g.z);
       ring.scale.setScalar(size);
       beacon.position.set(g.x, 1, g.z);
       beacon.scale.set(size, 0.74 + 0.16 * Math.sin(s.elapsed * 3), size);
-      point.set(g.x, 3.8, g.z).project(camera);
+      point.set(g.x, pickup ? 1.7 : 3.8, g.z).project(camera);
       $("pin").style.display =
-        roam || done || failed || d < 4 ? "none" : "flex";
+        roam || done || failed || d < 4 || (!s.foot && !active && d>110) ? "none" : "flex";
       let behind = point.z > 1;
       $("pin").lastElementChild.style.transform =
         "rotate(" +

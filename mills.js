@@ -1,0 +1,124 @@
+import * as T from "three";
+import {box,beam,add,sphere,sign,texture,matte,lit,pi,rand,flare} from "./geometry.js";
+const iron=0x241f23,wood=0x663c29,sand=0xd2ae89,bulb=0xffdb8e;
+const brick = texture(512,512,c=>{
+ c.fillStyle="#836153";c.fillRect(0,0,512,512);
+ for(let k=0;k<32;k++)for(let j=-1;j<12;j++){
+   const x=(j+k%2*.5)*512/12,y=k*16;
+   c.fillStyle=`hsl(${7+rand()*13} 45% ${26+rand()*17}%)`;
+   c.fillRect(x,y,41.7,14.9);
+   c.fillStyle="#33170759";c.fillRect(x,y,41,2);
+ }
+ for(let i=0;i<32000;i++){
+  c.fillStyle=i%2?"#210d0033":"#ffdfcc20";
+  c.fillRect(rand()*512,rand()*512,2,2);
+ }
+});
+brick.wrapS=brick.wrapT=T.RepeatWrapping;
+const wall=new T.MeshLambertMaterial({map:brick});
+wall.onBeforeCompile=s=>s.vertexShader=s.vertexShader.replace("#include <uv_vertex>",`#include <uv_vertex>
+vec3 scale=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+vMapUv=uv*vec2(dot(abs(normal.zx),scale.xz),scale.y)/3.9;`);
+const windows = Array.from({length:6},(_,i)=>{
+ const map=texture(192,320,c=>{
+   c.fillStyle="#211b1b";c.fillRect(0,0,192,320);
+   c.beginPath(); c.moveTo(10,320);c.lineTo(10,59);c.quadraticCurveTo(96,-35,182,59);c.lineTo(182,320);c.clip();
+   let g=c.createLinearGradient(0,0,0,320);
+   g.addColorStop(0,i%3?"#fff1aa":"#7a89a2");
+   g.addColorStop(.45,i%3?"#e6a353":"#545763");
+   g.addColorStop(1,i%3?"#974225":"#1f2331");
+   c.fillStyle=g;c.fillRect(0,0,192,320);
+   for(let j=0;j<15;j++){
+    c.fillStyle="#180f115c";
+    c.fillRect(rand()*192,rd(),6+rand()*30,320);
+    function rd(){return 175+rand()*99}
+   }
+   c.fillStyle="#211d20";
+   for(let y=55;y<319;y+=52)c.fillRect(0,y,192,y===159?11:5);
+   for(let x=48;x<190;x+=48)c.fillRect(x-3,0,6,320);
+ });
+ return new T.MeshBasicMaterial({map});
+});
+const plane=new T.PlaneGeometry();
+function bay(x,z,a,y){
+ const u=Math.sin(a),v=Math.cos(a);
+ add(plane,windows[Math.floor(rand()*6)],0xffffff,x+u*.07,y,z+v*.07,1.83,2.84,1,[0,a,0]);
+ box(sand,x,y-1.44,z,2.18,.17,.55,matte,[0,a,0]);
+ for(let j=-3;j<=3;j++){
+   const offset=j*.307;
+   box(0x914831,x+offset*v,y+1.52-offset**2*.32,z-offset*u,.299,.36,.35,matte,[0,a,-offset*.56,"YXZ"]);
+ }
+}
+export function distillery(x,z){
+ const side=x<400?1:-1,X=x+35*side;
+ box(0x817365,x,.055,z,81,.12,81);
+ for(let k=-1;k<=1;k++){
+  let Z=z+k*23,H= k===0 ? 16: (x===350)===(k===1)?12:8;
+  box(0xffffff,x,H/2,Z,70,H,23,wall);
+  for(let y=0;y<H;y+=4){
+   for(let p=-2;p<=2;p++)bay(X,Z+p*4.38,side*pi/2,y+2.14);
+   for(let s of [-1,1]){
+    if(s!==k)continue;
+    for(let p=-7;p<=7;p++)bay(x+p*4.46,Z+s*11.5,s>0?0:pi,y+2.15);
+    box(iron,x,H,Z+11.5*s,70,.4,.52);
+   }
+   box(0x6d3525,X,y+.25,Z,.44,.24,23);
+  }
+  for(let p=-2.5;p<=2.5;p++)box(0xebe1cc,X,H/2,Z+p*4.38,.5,H,.49,wall);
+  for(let y of [H-.47,H-.16,H+.12])box(y===H+.12?iron:0x713a2a,x,y,Z,71,.24,23.32);
+  for(let i=-11;i<=11;i++){
+   const h=(11.6-Math.abs(i))*.29;
+   box(0xffffff,x,H+h/2,Z+i,69.98,h,1,wall);
+  }
+  for(let s of [-1,1])box(0x302e30,x,H+1.75,Z+s*5.88,71,.28,12.5,matte,[.28*s,0,0]);
+  box(iron,X+side*.28,3.74,Z,.85,.28,6.4);
+  box(wood,X+.21*side,1.8,Z,.22,3.6,3.4);
+  for(let s of [-1,1])box(iron,X+.35*side,1.85,Z+.79*s,.1,3.35,1.43);
+  const names=["COOPERAGE","MILL  No. 3","SPIRIT  HOUSE","CASK  &  OAK","THE   KILN","BREAD   CO."];
+  sign(names[k+1+(side>0?0:3)],X+side*.52,4.65,Z,6.5,1.19,"#2d201e","#ffdeb1",side*pi/2);
+  for(let a of [-7,7]){
+   let q=X+side*2;
+   for(let i=0;i<3;i++){
+    const t=Z+a+i*.92;
+    beam(wood,[q,.12,t],[q,1.04,t],.84);
+    for(let y of [.25,.88])beam(iron,[q,y,t],[q,y+.06,t],.88);
+   }
+   beam(iron,[X,3.7,Z+a],[X+side*1.16,3.7,Z+a],.072);
+   sphere(bulb,X+side*1.1,3.54,Z+a,.36,.32,.36,lit);
+  }
+ }
+}
+export function millLane(scene){
+ for(let z of [-35,-179]){
+  for(let x of [390,410]){
+    for(let s of [-.39,.39])box(iron,x+s,4.5,z,.26,9,.56);
+    for(let y=1;y<9;y++)beam(iron,[x-.39,y,z],[x+.39,y+1,z],.17);
+  }
+  for(let y of [7.2,9])box(iron,400,y,z,21,.27,.52);
+  for(let x=390;x<410;x+=1)beam(iron,[x,7.2,z],[x+1,9,z],.13);
+  sign("D I S T I L L E R Y     D I S T R I C T",400,8.12,z+.32,18.8,1.72,"#221e1d","#ffe3b6");
+  sign("G O O D E R H A M   &   W O R T S",400,8.12,z-.32,18.8,1.72,"#221e1d","#ffe3b6",pi);
+ }
+ for(let z=-44;z>=-176;z-=9){
+  if(Math.abs(z+100)<14)continue;
+  const point=i=>[385+i,5.55+2.53*((i-15)/15)**2,z];
+  for(let i=0;i<30;i++){
+   let [x,y]=point(i);
+   beam(iron,point(i),point(i+1),.026);
+   sphere(bulb,x,y-.12,z,.141,.207,.141,lit);
+   if(i%3===0)flare(scene,x,y-.14,z,.93,0xff9e35);
+  }
+ }
+ for(let [x,z,h] of [[375,-62,48],[421,-129,40],[369,-139,28]]){
+  add(new T.CylinderGeometry(1.68,2.9,h,32),matte,0x884934,x,h/2,z,1,1,1);
+  for(let y of [h-5,h-4,h-1,h])beam(y===h?iron:sand,[x,y,z],[x,y+.47,z],4.12);
+ }
+ for(let s of [-1,1])for(let k of [-1,1]){
+  let x=425+s*2,z=-61+k*2;
+  beam(iron,[x,10,z],[x,22,z],.24);
+  beam(iron,[x,13,z],[425-s*2,22,z],.14);
+ }
+ add(new T.CylinderGeometry(3.3,3.3,6,32),matte,wood,425,25,-61,1,1,1);
+ add(new T.ConeGeometry(3.9,2,32),matte,iron,425,29,-61,1,1,1);
+ for(let y=22;y<29;y++)beam(iron,[425,y,-61],[425,y+.14,-61],7);
+}

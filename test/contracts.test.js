@@ -19,10 +19,10 @@ for (let job = 0; job < 3; job++)
     let o = s.car;
     if (job === 1) {
       interact(s);
-      for (let i = 0; i < 130; i++)
-        step(s, { up: true, shift: true }, 1 / 120, -0.85);
-      for (let i = 0; i < 130; i++)
-        step(s, { up: true, shift: true }, 1 / 120, -0.85 + Math.PI);
+      for (let i = 0; i < 76; i++)
+        step(s, { up: true, shift: true }, 1 / 120, Math.PI);
+      for (let i = 0; i < 76; i++)
+        step(s, { up: true, shift: true }, 1 / 120, Math.PI + Math.PI);
       interact(s);
     }
     let route = [],
@@ -92,7 +92,7 @@ test("patrol catches a stopped coupe and resets on retry", () => {
   assert.equal(s.patrol, null);
   assert.ok(!s.busted);
 });
-test("first bridge clears without steering", () => {
+test("Queens Quay clears without steering", () => {
   const s = create();
   for (let i = 0; i < 1800 && s.phase === "ready"; i++)
     step(s, { up: true }, 1 / 120, 0);
