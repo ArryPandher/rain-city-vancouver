@@ -23,7 +23,7 @@ function shadow(group, w, d) {
     }),
   );
   m.rotation.x = -pi / 2;
-  m.position.y = 0.042;
+  m.position.y = 0.024;
   group.add(m);
 }
 function carModel(model) {
@@ -33,6 +33,7 @@ function carModel(model) {
     if (!m.isMesh) return;
     let mat = m.material,
       name = mat.name;
+    if (mat.name.endsWith("PAINT")) mat.envMapIntensity = 0.62;
     if (mat.transmission) {
       mat.transmission = 0;
       mat.transparent = true;
@@ -135,12 +136,21 @@ function human(source, color) {
   });
   let group = new T.Group();
   group.add(root);
-  shadow(group, 1.5, 1.25);
+  shadow(group, 1.07, 0.83);
+  group.children.at(-1).material.opacity = 0.48;
   let clips = source.animations.slice(0, 3).map((c) => mixer.clipAction(c));
   return {
     group,
     update(o, dt, anim) {
-      group.position.set(o.x, 0.05, o.z);
+      let sidewalk =
+        Math.abs(o.x - Math.round(o.x / 100) * 100) > 9.5 &&
+        Math.abs(o.z - Math.round(o.z / 100) * 100) > 9.5 &&
+        o.z < 0;
+      group.position.set(
+        o.x,
+        sidewalk ? 0.15 : o.x < -21 && o.z > 9 && o.z < 19 ? 0.115 : 0.018,
+        o.z,
+      );
       group.rotation.y = pi - o.a;
       if (state !== anim) {
         if (state !== undefined) clips[state].fadeOut(0.16);
@@ -225,6 +235,15 @@ export function actors(scene, s, model, male, female) {
       })),
     ),
   );
+  for (let i = 0; i < 12; i++)
+    walkers.push({
+      x: 0,
+      z: 13.2 + (i % 3) * 1.28,
+      origin: -263 + 68 * (i % 4),
+      a: pi / 2,
+      offset: i * 33.2,
+      v: 1.17 + (i % 4) * 0.11,
+    });
   return (dt, k) => {
     main.update(s.car, dt, k);
     model.scene
@@ -238,7 +257,7 @@ export function actors(scene, s, model, male, female) {
         (f, i) => (f.visible = Math.floor(s.elapsed * 8) % 2 === i),
       );
     }
-    hero.group.visible = s.foot;
+    hero.group.visible = s.foot && !s.firstPerson;
     if (s.foot)
       hero.update(s.person, dt, s.person.moving ? (s.person.run ? 2 : 1) : 0);
     let o = s.foot ? s.person : s.car;

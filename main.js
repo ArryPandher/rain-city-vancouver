@@ -1,4 +1,7 @@
 import "./assets.js";
+import { locations, visit } from "./locations.js";
+import { landmarks } from "./landmarks.js";
+
 import { extras, respray, toggle } from "./extras.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -45,9 +48,17 @@ async function boot() {
   ]);
   coast(scene, env);
   city(scene);
+  const steam = await landmarks(scene, loader);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
   const effects = extras(scene, s),
     update = actors(scene, s, ...models),
     hud = ui(s, scene);
+  scene.traverse((m) => {
+    if (!m.isMesh || m.isReflector || m.material?.isShaderMaterial) return;
+    m.receiveShadow = true;
+    m.castShadow = !m.material.transparent && !m.material.isMeshBasicMaterial;
+  });
   let wasPaused = false,
     yaw = 0,
     pitch = 0,
@@ -69,11 +80,25 @@ async function boot() {
     ShiftRight: "shift",
     KeyQ: "look",
   };
+  function go(i) {
+    if (!visit(s, i)) return;
+    yaw = s.foot ? s.person.a : s.car.a;
+    pitch = locations[i].pitch;
+    offset = view = 0;
+    drag = false;
+    for (let key in k) k[key] = false;
+  }
+  if (/^#[123]$/.test(location.hash)) go(Number(location.hash.slice(1)) - 1);
+  onhashchange = () => go(Number(location.hash.slice(1)) - 1);
   onkeydown = (e) => {
     if (e.repeat) return;
     hud.audio();
     if (e.code === "Escape" || e.code === "KeyM") {
       s.paused = !s.paused;
+      return;
+    }
+    if (/^Digit[123]$/.test(e.code)) {
+      go(+e.code.slice(-1) - 1);
       return;
     }
     if (s.paused) return;
@@ -86,7 +111,8 @@ async function boot() {
     if (e.code === "KeyG") toggle(s);
     if (e.code === "KeyP") respray(s);
     if (e.code === "KeyC") {
-      view = (view + 1) % 3;
+      if (s.foot) s.firstPerson = !s.firstPerson;
+      else view = (view + 1) % 3;
       pitch = offset = 0;
     }
     if (e.code === "KeyH") s.hidden = !s.hidden;
@@ -118,7 +144,7 @@ async function boot() {
     if (drag && !s.paused) {
       if (s.foot) yaw += e.movementX * 0.005;
       else offset += e.movementX * 0.005;
-      pitch = clamp(pitch + e.movementY * 0.004, -0.23, 0.68);
+      pitch = clamp(pitch + e.movementY * 0.004, -0.67, 0.87);
     }
   };
   function frame(now) {
@@ -131,6 +157,8 @@ async function boot() {
       for (let j = 0; j < steps; j++) step(s, k, dt / steps, yaw);
       time.value = s.elapsed;
       effects(dt);
+      steam(s.elapsed, s.foot ? s.person : s.car);
+      scene.userData.trackSun(s.foot ? s.person : s.car);
       update(dt, k);
       let o = s.foot ? s.person : s.car,
         speed = s.foot ? 0 : Math.abs(o.v);
@@ -142,9 +170,11 @@ async function boot() {
         }
       }
       let a = yaw + offset + (k.look ? Math.PI : 0),
-        d = s.foot ? 3.5 : [6.35, 9.5, -0.97][view],
-        h = s.foot ? 1.28 : view === 2 ? 1.43 : 0.84;
-      let elev = (s.foot ? 0.18 : [0.236, 0.32, 0.12][view]) + pitch;
+        d = s.foot ? (s.firstPerson ? 0 : 3.5) : [6.35, 9.5, -0.97][view],
+        h = s.foot ? (s.firstPerson ? 1.71 : 1.28) : view === 2 ? 1.43 : 0.84;
+      let elev =
+        (s.foot ? (s.firstPerson ? 0.087 : 0.18) : [0.236, 0.32, 0.12][view]) +
+        pitch;
       let dx = -Math.sin(a) * Math.cos(elev),
         dz = Math.cos(a) * Math.cos(elev);
       for (let r = 0.35; r < d; r += 0.25)

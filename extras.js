@@ -94,8 +94,8 @@ export function extras(scene, s) {
       let item = items[i],
         c = caches[i],
         bit = 1 << i;
-      item.visible = !(s.found & bit);
-      if (!item.visible) continue;
+      item.visible = !s.hidden && !(s.found & bit);
+      if (s.found & bit) continue;
       item.position.set(c.x, 1.18 + Math.sin(s.elapsed * 2) * 0.21, c.z);
       item.rotation.y = s.elapsed * 2;
       if (s.foot && dist(s.person, c) < 2.25) {

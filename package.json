@@ -6,7 +6,8 @@
     "dev": "vite --port 5317 --strictPort",
     "build": "vite build && node pack.js",
     "test": "node --test",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.js",
+    "showcase": "node scripts/showcase.js"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

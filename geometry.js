@@ -126,3 +126,21 @@ export function flare(parent, x, y, z, size, c) {
   parent.add(sprite);
   return sprite;
 }
+
+// Soft contact occlusion at the base of street furniture.
+const footprint = new T.PlaneGeometry(),
+  occlusion = new T.MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    map: texture(128, 128, (c) => {
+      const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gradient.addColorStop(0, "#100a11bf");
+      gradient.addColorStop(0.4, "#100a1166");
+      gradient.addColorStop(1, "#100a1100");
+      c.fillStyle = gradient;
+      c.fillRect(0, 0, 128, 128);
+    }),
+  });
+export function contact(x, y, z, w, d) {
+  add(footprint, occlusion, 0xffffff, x, y, z, w, d, 1, [-pi / 2, 0, 0]);
+}

@@ -1,3 +1,6 @@
+import { waterfront, bridgeDetail } from "./waterfront.js";
+import { oldBlock, waterStreet } from "./gastown.js";
+import { stone, curtain, patina, mineral } from "./surfaces.js";
 import * as T from "three";
 import { blocks, roads, obstacles } from "./sim.js";
 import {
@@ -21,7 +24,7 @@ const steel = 0x286062,
 function bridge(scene, x) {
   for (let side of [-1, 1]) {
     const X = x + side * 9;
-    box(steel, X, 0.36, 300, 0.38, 0.72, 574);
+    box(0x41474b, X, 0.36, 300, 0.38, 0.72, 574, mineral);
     for (let h of [0.87, 1.12]) box(dark, X, h, 300, 0.13, 0.09, 574);
     for (let z = 15; z < 586; z += 3) box(steel, X, 0.68, z, 0.15, 1.35, 0.15);
     for (let z = 30; z < 586; z += 35) {
@@ -36,7 +39,7 @@ function bridge(scene, x) {
       for (let dx of [-0.84, 0.84])
         for (let dz of [-1.2, 1.2])
           box(steel, X + dx, 32, z + dz, 0.44, 64, 0.48);
-      box(0x21484d, X, 32, z, 1.56, 64, 2.25);
+      box(0x22393a, X, 32, z, 1.56, 64, 2.25, patina);
       for (let h = 1; h < 64; h += 3) box(steel, X, h, z, 2.25, 0.28, 3.06);
       box(steel, X, 64, z, 2.65, 1.4, 3.5);
       sphere(0xff623c, X, 65, z, 0.45, 0.58, 0.45, lit);
@@ -111,6 +114,7 @@ function streets() {
       );
     for (let l = 0; l < len; l += 100) {
       let span = vertical && z === 0;
+      if (!vertical && z === -100 && x + l >= 100) continue;
       for (let s of [-1, 1]) {
         mark(s * 0.16, l + 50, 0.11, span ? 100 : 79, 0xe6ad4a);
         mark(s * 8.25, l + 50, 0.16, span ? 100 : 79, 0xcdc6bb);
@@ -175,7 +179,7 @@ const faces = [0, 1, 2].map(facade);
 function tower(x, z, w, h, d, type) {
   let c = [0x96d0d6, 0xffc9a0, 0xe4dbe0][type],
     trim = type === 1 ? 0x69483b : 0xa8afb0;
-  box(c, x, h / 2 + 6, z, w, h, d, faces[type]);
+  box(c, x, h / 2 + 6, z, w, h, d, type === 0 ? curtain : faces[type]);
   box(trim, x, h + 6, z, w + 1, 0.64, d + 1);
   box(dark, x, h + 7, z, w * 0.61, 2.25, d * 0.7);
   if (h > 60) {
@@ -271,12 +275,19 @@ function district() {
     "KITS  STUDIO",
   ];
   for (let { x, z, park } of blocks) {
-    box(0x99908a, x, 0.05, z, 81, 0.16, 81);
+    box(0xcac2bd, x, 0.05, z, 81, 0.16, 81, stone);
     for (let i = -40; i <= 40; i += 4)
       for (let s of [-38, 38]) {
         box(0x706963, x + i, 0.134, z + s, 0.034, 0.01, 5);
         box(0x706963, x + s, 0.134, z + i, 5, 0.01, 0.034);
       }
+    if (x >= 150 && z >= -150) {
+      oldBlock(x, z);
+      if (x > 300)
+        for (let i of [-18, 16]) tree(x + i, z + (z === -50 ? -39 : 39), 9);
+      continue;
+    }
+    if (z === -50 && (x === 50 || x === -150)) continue;
     if (park) box(0x536242, x, 0.14, z, 69, 0.12, 69);
     else {
       let brick = x > 100 && z > -240;
@@ -360,47 +371,6 @@ function district() {
     }
 }
 function harbour(scene) {
-  // Convention pier and five tensile roofs
-  box(0x555962, -122, 2, 59, 77, 4, 86);
-  for (let i = -158; i <= -85; i += 4)
-    box(0x989898, i, 2, 15.8, 0.48, 4.2, 0.6);
-  for (let s of [-1, 1]) {
-    box(dark, -122 + 39 * s, 2.7, 60, 1, 0.52, 86);
-    for (let z = 17; z < 101; z += 4)
-      box(0x776961, -122 + 38.6 * s, 2, z, 0.63, 4.3, 0.53);
-  }
-  sign("CANADA   PLACE", -161.25, 3.6, 42, 17, 1.4, "#293c47", "#fff", -pi / 2);
-  box(0x9ecde3, -122, 6, 59, 70, 6, 80, faces[0]);
-  for (let i = 0; i < 5; i++) {
-    let x = -151 + i * 14.5;
-    beam(ivory, [x, 9, 54], [x, 38, 54], 0.43);
-    for (let s of [-1, 1]) {
-      const g = new T.PlaneGeometry(1, 1, 20, 20),
-        p = g.attributes.position;
-      for (let j = 0; j < p.count; j++) {
-        let u = p.getX(j) + 0.5,
-          v = p.getY(j) + 0.5;
-        p.setXYZ(
-          j,
-          x + (u - 0.5) * (1 + 14 * v),
-          10 + 27 * (1 - v) ** 2 + 3 * Math.sin(u * pi) * v,
-          54 + s * (39 * v - 5 * Math.sin(v * pi)),
-        );
-      }
-      g.computeVertexNormals();
-      scene.add(
-        new T.Mesh(
-          g,
-          new T.MeshStandardMaterial({
-            color: ivory,
-            side: T.DoubleSide,
-            emissive: 0xffae7d,
-            emissiveIntensity: 0.39,
-          }),
-        ),
-      );
-    }
-  }
   // Observatory and stadium
   const globe = new T.IcosahedronGeometry(24, 3);
   let dome = new T.Mesh(
@@ -439,19 +409,9 @@ function harbour(scene) {
       0.19,
     );
   }
-  // Harbour Centre
-  beam(0x96837c, [56, 0, -54], [56, 131, -54], 10);
-  for (let i = 0; i < 7; i++)
-    beam(
-      i % 2 ? 0xffc385 : dark,
-      [56, 124 + i, -54],
-      [56, 125 + i, -54],
-      26 + i * 1.3,
-      i % 2 ? lit : matte,
-    );
-  beam(dark, [56, 130, -54], [56, 164, -54], 1);
   for (let z of [-612, 12, 588, 812])
     for (let x = -400; x <= 400; x += 4) {
+      if (z === 12 && x >= -304 && x <= -20) continue;
       if ((z === 12 || z === 588) && (Math.abs(x) < 12 || x >= 388)) continue;
       box(dark, x, 0.5, z, 0.1, 1, 0.1);
       for (let y of [0.55, 1]) box(steel, x, y, z, 4, 0.064, 0.084);
@@ -459,7 +419,7 @@ function harbour(scene) {
   for (let i = 0; i < 33; i++) {
     let x = rand() * 600 - 290,
       z = rand() * 420 + 99;
-    if (Math.abs(x) < 27) continue;
+    if (Math.abs(x) < 27 || (x < -15 && z < 205)) continue;
     sphere(ivory, x, 0.04, z, 3, 2, 10);
     box(dark, x, 1, z, 2, 0.9, 4);
     beam(ivory, [x, 1, z], [x, 14, z], 0.12);
@@ -471,6 +431,9 @@ export function city(scene) {
   bridge(scene, 0);
   bridge(scene, 400);
   district();
+  waterfront(scene);
+  bridgeDetail(scene);
   harbour(scene);
+  waterStreet(scene);
   flush(scene);
 }

@@ -43,3 +43,9 @@ The six teal map markers are optional on-foot pickups. Earn $500 apiece.
 This is a single-player vertical slice. The grid, terrain and landmarks are compressed artistic interpretations. Buildings are exterior scenery. Traffic follows fixed lanes, the patrol follows a recorded trail and pedestrians use nearby sidewalk loops. Collision covers road edges, buildings, park trunks and traffic with simplified shapes. Small props and pedestrians are decorative. No multiplayer, combat, phone controls or full city simulation.
 
 See [credits](CREDITS.md) for art and software attribution.
+
+## Vancouver scene shortcuts
+
+Press **1** for the suspension bridge, **2** for Canada Place or **3** for Gastown. The same numbers work as URL fragments. These enter free roam and preserve earnings and pickups. Use G to leave a running contract before travelling. H hides the HUD, mission graphics and teal markers. Drag to look around. C changes cameras in the car and switches between first and third person on foot. F returns you to the coupe from either walking arrival point.
+
+The sunset horizon uses a Vancouver photographic panorama. The nearby buildings, quay, vehicles and street furnishings are rendered in 3D. Windows use images projected onto virtual rooms. These are exterior scenes and the landmark placements are fictionalized. Occasional texture repetition, object clipping, pedestrian overlap and shader compilation pauses are possible.

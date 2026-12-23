@@ -100,7 +100,7 @@ export function ui(s, scene) {
  <div id="dash"><b id="speed"></b><b id="unit"><span id="gear"></span>KM/H</b><div id="meter"><i id="fill"></i></div><small id="boost"></small></div>
  <div id="guide"></div><div id="notify"></div>
  <div id="pause" hidden><canvas id="big" width="1000" height="1000"></canvas><div><small>Vancouver  /  Paused</small><h1>INLET</h1>
- <p><kbd>W A S D</kbd>Drive or walk</p><p><kbd>Shift</kbd>Boost or sprint</p><p><kbd>Space</kbd>Handbrake</p><p><kbd>F</kbd>Enter or leave coupe</p><p><kbd>Drag</kbd>Look around</p><p><kbd>C</kbd>Camera 　<kbd>Q</kbd>Rear view</p><p><kbd>R</kbd>Recover</p><p><kbd>G</kbd>Free roam / contract</p><p><kbd>P</kbd>Respray ($500)</p><p><kbd>H</kbd>HUD　<kbd>N</kbd>Sound</p>
+ <p><kbd>1</kbd>Lions Gate <kbd>2</kbd>Canada Place <kbd>3</kbd>Gastown</p><p><kbd>W A S D</kbd>Drive or walk</p><p><kbd>Shift</kbd>Boost or sprint</p><p><kbd>Space</kbd>Handbrake</p><p><kbd>F</kbd>Enter or leave coupe</p><p><kbd>Drag</kbd>Look around</p><p><kbd>C</kbd>Camera 　<kbd>Q</kbd>Rear view</p><p><kbd>R</kbd>Recover</p><p><kbd>G</kbd>Free roam / contract</p><p><kbd>P</kbd>Respray ($500)</p><p><kbd>H</kbd>HUD　<kbd>N</kbd>Sound</p>
  <strong>Esc　 Resume</strong></div></div>`;
   let audio = sound();
   let ring = new T.Mesh(
@@ -191,19 +191,21 @@ export function ui(s, scene) {
       );
       set(
         "zone",
-        o.z > 585
-          ? "Stanley Park"
-          : o.z > 14
-            ? o.x > 200
-              ? "Second Narrows"
-              : "Lions Gate Bridge"
-            : o.z < -450
-              ? "False Creek"
-              : o.x > 100
-                ? "Gastown"
-                : o.z > -150
-                  ? "Coal Harbour"
-                  : "Downtown",
+        o.x < -22 && o.x > -303 && o.z > 4 && o.z < 19
+          ? "Canada Place"
+          : o.z > 585
+            ? "Stanley Park"
+            : o.z > 14
+              ? o.x > 200
+                ? "Second Narrows"
+                : "Lions Gate Bridge"
+              : o.z < -450
+                ? "False Creek"
+                : o.x > 100
+                  ? "Gastown"
+                  : o.z > -150
+                    ? "Coal Harbour"
+                    : "Downtown",
       );
       $("dash").hidden = s.foot;
       set("speed", String(speed).padStart(3, "0"));

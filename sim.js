@@ -22,7 +22,8 @@ for (let x of [0, 400]) roads.push([x, 0, x, 600]);
 export function land(x, z, r = 0) {
   return (
     Math.abs(x) <= 414 - r &&
-    ((z >= -614 + r && z <= 14 - r) ||
+    ((r < 1 && x > -302 + r && x < -22 - r && z >= 12 && z <= 18.51 - r) ||
+      (z >= -614 + r && z <= 14 - r) ||
       (z >= 586 + r && z <= 814 - r) ||
       (z >= 0 &&
         z <= 600 &&

@@ -122,3 +122,20 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+## Vancouver scene art
+
+Canada Place, Marine Building, Harbour Centre and Gastown Steam Clock © 2026 Codriver. Geographic placement © OpenStreetMap contributors. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Original GLBs redistributed from the Rain City library. Inlet adapts scale, placement, surface mapping, lighting and clock details in the renderer.
+
+- https://3d-assets.codriver.io/models/buildings/canada-place-near.glb
+- https://3d-assets.codriver.io/models/buildings/harbour-centre-near.glb
+- https://3d-assets.codriver.io/models/buildings/marine-building-near.glb
+- https://3d-assets.codriver.io/models/buildings/gastown-steam-clock-near.glb
+
+Photographic textures from Rain City. These retain their respective Creative Commons ShareAlike licenses including the colour and mapping adaptations. Images were cropped, resized, colour balanced and perspective corrected for texture use.
+
+- North shore pan.JPG by Selmo. https://commons.wikimedia.org/wiki/File:North_shore_pan.JPG — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/. Feathered skyline cutout and approximate ridge mask, projected and tinted in the sky shader.
+- Gastown-19.JPG by Xicotencatl. https://commons.wikimedia.org/wiki/File:Gastown-19.JPG — CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/. Arch and loft crops mapped to building fronts.
+- Vancouver Palms Hotel 2011.jpg by Canadian2006. https://commons.wikimedia.org/wiki/File:Vancouver_Palms_Hotel_2011.jpg — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/. Window crops tiled on the upper floors.
+
+Poly Haven CC0 materials https://polyhaven.com/ include Tree Small 02 (Rain City medium mesh and fitted leaves), Cobblestone Floor 05, Comfy Café and Decor Shop by Sergej Majboroda, Red Brick and Green Metal Rust by Rob Tuytel, and Granite Tile by Charlotte Baglioni. Maps were resized or converted and some surfaces use cropped, mirrored or colour-adjusted variants. Curtain wall texture and window emission mask from ambientCG Facade006, CC0 https://ambientcg.com/view?id=Facade006.
