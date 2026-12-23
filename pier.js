@@ -1,3 +1,4 @@
+import { breeze } from "./breeze.js";
 import * as T from "three";
 import { add, box, beam, flush, sphere, texture, pi } from "./geometry.js";
 import { mineral } from "./surfaces.js";
@@ -128,16 +129,6 @@ export function terrace(scene, maple) {
     beam(slate, [x, -0.5, -12.7], [x, 1.4, -12.7], 0.78);
     if (x % 12 === 0) {
       beam(white, [x, 10, -3.2], [x, 15, -3.2], 0.087);
-      for (let i = 0; i < 12; i++)
-        box(
-          i < 3 || i >= 9 || i === 6 ? 0xcd1f27 : white,
-          x - 0.08 - i * 0.145,
-          14.36 - 0.088 * Math.sin(i * 0.7),
-          -3.2 + 0.13 * Math.sin(i * 0.9),
-          0.16,
-          0.91,
-          0.046,
-        );
     }
   }
   flush(deck);
@@ -157,73 +148,5 @@ export function terrace(scene, maple) {
     sphere(0xfbf7f2, x, 33.47, z, 0.24, 0.24, 0.24);
   }
   flush(scene);
+  return breeze(scene, deck);
 }
-
-// A harbour launch riding at anchor. The water pass renders its reflection.
-export function launch(scene) {
-  const boat = new T.Group(),
-    blue = 0x1d3443,
-    cream = 0xf1ebe1,
-    seal = 0x17252e;
-  const path = new T.Shape();
-  path.moveTo(-3.3, -1.16);
-  path.lineTo(1.22, -1.16);
-  path.quadraticCurveTo(3.1, -1, 4, 0.0);
-  path.quadraticCurveTo(3.1, 1, 1.22, 1.16);
-  path.lineTo(-3.3, 1.16);
-  path.closePath();
-  for (let [y, h, color] of [
-    [0.56, 0.92, blue],
-    [0.63, 0.075, cream],
-    [0.74, 0.112, seal],
-    [0.79, 0.06, cream],
-  ]) {
-    const g = new T.ExtrudeGeometry(path, {
-      depth: h,
-      bevelSize: 0.04,
-      bevelThickness: 0.02,
-    });
-    const hull = new T.Mesh(
-      g,
-      new T.MeshStandardMaterial({ color, metalness: 0.2, roughness: 0.34 }),
-    );
-    hull.rotation.x = pi / 2;
-    hull.position.y = y;
-    boat.add(hull);
-  }
-  box(cream, 0.45, 1.05, 0, 3.66, 0.59, 1.86);
-  box(blue, 0.45, 1.8, 0, 3.53, 1.03, 1.75);
-  box(cream, 0.45, 2.35, 0, 3.96, 0.14, 2.03);
-  box(0xc6582a, 0.45, 2.44, 0, 4, 0.065, 2.08);
-  box(cream, -0.24, 2.64, 0, 0.96, 0.34, 1.29);
-  for (let s of [-1, 1]) {
-    for (let x = -1.34; x <= 2.3; x += 0.89)
-      box(cream, x, 1.81, s * 0.897, 0.079, 1.01, 0.08);
-    for (let x = -3.16; x <= 2.54; x += 0.85)
-      beam(cream, [x, 0.8, s * 1.078], [x, 1.28, s * 1.078], 0.034);
-    beam(cream, [-3.16, 1.28, s * 1.078], [2.4, 1.28, s * 1.078], 0.042);
-    for (let x of [-2.62, -1.55, 1.97]) {
-      beam(cream, [x, 1.28, s * 1.06], [x, 0.7, s * 1.22], 0.032);
-      sphere(cream, x, 0.54, s * 1.23, 0.169, 0.52, 0.176);
-    }
-    const life = new T.TorusGeometry(0.238, 0.066, 10, 28);
-    if (s < 0)
-      add(life, bulbMaterial, 0xe85219, -1.87, 1.18, s * 1.12, 1, 1, 1);
-  }
-  beam(cream, [0.94, 2.49, 0], [0.94, 4.23, 0], 0.076);
-  beam(blue, [-1, 2.48, 0], [-1.4, 4.68, 0], 0.03);
-  box(cream, 0.94, 3.27, 0, 0.16, 0.088, 1.32);
-  sphere(0xffedbe, 0.94, 4.27, 0, 0.11, 0.135, 0.11, bulbMaterial);
-  flush(boat);
-  boat.position.set(-191.4, 0, 34.8);
-  scene.add(boat);
-  return (t) => {
-    boat.position.y = 0.055 * Math.sin(t * 1.4);
-    boat.rotation.set(
-      0.032 * Math.sin(t * 1.67),
-      -0.14 + 0.041 * Math.sin(t * 0.46),
-      0.016 * Math.sin(t * 1.31),
-    );
-  };
-}
-const bulbMaterial = new T.MeshBasicMaterial();

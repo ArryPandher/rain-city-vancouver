@@ -112,6 +112,27 @@ function gear(r) {
   return wheel;
 }
 export function heritage(scene) {
+  // Whistle collars, corner flutes and crown seams.
+  for (let i = 0; i < 4; i++) {
+    const a = 0.28 + (i * pi) / 2,
+      dx = Math.sin(a),
+      dz = Math.cos(a);
+    const x = 219 + 0.397 * (dx + dz),
+      z = -88.1 + 0.397 * (dz - dx);
+    beam(gilt, [x, 4.39, z], [x, 4.78, z], 0.051, brass);
+    beam(iron, [x, 4.73, z], [x, 4.88, z], 0.063, bronze);
+    for (let y of [4.45, 4.68, 4.74, 4.87])
+      sphere(gilt, x, y, z, 0.081, 0.028, 0.081, brass);
+    beam(
+      gilt,
+      [x, 4.405, z],
+      [219 + 0.11 * (dx + dz), 4.885, -88.1 + 0.11 * (dz - dx)],
+      0.023,
+      brass,
+    );
+  }
+  for (let y of [4.95, 5.04, 5.2, 5.28])
+    sphere(gilt, 219, y, -88.1, 0.162, 0.038, 0.162, brass);
   pavement(scene);
   flush(scene);
   const side = new T.Group();
@@ -172,6 +193,21 @@ export function heritage(scene) {
     box(gilt, 0, y + 0.04, d + 0.027, w, 0.017, 0.019, brass);
     for (let j = -5; j <= 5; j++)
       sphere(gilt, (j * w) / 12, y, d + 0.037, 0.023, 0.024, 0.018, brass);
+  }
+  // Turned corner posts, cast leaf sprays and aged edging around each face.
+  for (const side of [-1, 1]) {
+    const x = 0.398 * side;
+    beam(gilt, [x, 3.38, 0.414], [x, 4.285, 0.414], 0.056, brass);
+    for (const y of [3.405, 3.456, 4.186, 4.245])
+      sphere(gilt, x, y, 0.414, 0.085, 0.062, 0.085, brass);
+    for (let b of [-1, 1])
+      for (let i = 0; i < 6; i++) {
+        const a = 0.24 + i * 0.106;
+        const u = side * 0.362 * Math.cos(a),
+          v = b * 0.362 * Math.sin(a);
+        sphere(0x497557, u, 3.834 + v, 0.468, 0.044, 0.078, 0.024, bronze);
+        sphere(0x497557, v, 3.834 + u, 0.467, 0.078, 0.044, 0.024, bronze);
+      }
   }
   hoop(0, 3.834, 0.46, 0.301);
   hoop(0, 3.834, 0.453, 0.331, iron);

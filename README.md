@@ -57,3 +57,17 @@ The three stops share a continuous world. The light blends into blue hour as you
 Photo references guided the [bridge tower and signals](https://commons.wikimedia.org/wiki/File:BC99nRoad-LionsGateBridgeInterior_%2835777852312%29.jpg), [Canada Place rigging and terraces](https://commons.wikimedia.org/wiki/File:Vancouver_%28BC%2C_Canada%29%2C_Canada_Place_--_2022_--_1847.jpg) and [Steam Clock at night](https://commons.wikimedia.org/wiki/File:Gastown_Steam_Clock_at_Night.jpg). The bridge keeps the game's four lanes. The clock mechanism is decorative and animated. The launch rocks at anchor and cannot be boarded.
 
 After building, run `npm run showcase` to exercise the scene shortcuts, cameras and vehicle re-entry offline and save all three gameplay views to `views/`.
+
+## Filming
+
+The numeric row above the letters operates both sets of shortcuts. **1–3** are playable locations. **4–6** play silent eight-second camera moves with the cursor, map, pickups and mission graphics hidden. They temporarily suspend the current run.
+
+| Key | Camera |
+| --- | --- |
+| 4 | Track beside the coupe and settle behind it as it crosses Lions Gate |
+| 5 | Glide past Sea Finch toward the sails at Canada Place |
+| 6 | Rise from Water Street to the Steam Clock dial |
+
+Press **Space** to hold or resume a shot. Switching windows also holds it. The final frame stays on screen until you press a shot key to replay or switch, or **Esc** to return to the game. For manual filming, use 1–3 and H to remove overlays.
+
+For video editing, `npm run build && npm run film` renders the offline game in headless desktop Chrome and pipes individual frames to FFmpeg with libx264. This overwrites the three local 1920 × 1080, 24 fps, H.264 clips in `views/`. It also saves a 24-second reel and Video-Credits.txt with the project art attribution. Playback in the game alone does not save a recording. The camera paths repeat, while fine details such as walking cycles and wheel rotation can vary.

@@ -28,7 +28,7 @@ const finish = `
 varying vec2 v;
 uniform sampler2D src,depth,nearGlow,midGlow,wideGlow;
 uniform vec2 texel,frustum,clipZ;
-uniform float exposure;
+uniform float exposure,focus;
 float metric(vec2 uv){
  float z=texture2D(depth,uv).r;
  return clipZ.x/(1.-z*(1.-clipZ.x/clipZ.y));
@@ -64,6 +64,23 @@ vec3 rolloff(vec3 x){
 void main(){
  float grain=hash(gl_FragCoord.xy);
  vec3 raw=texture2D(src,v).rgb;
+ // Thin-lens defocus scales with disparity. Reject foreground bleed at edges.
+ if(focus>0.){
+ float z=metric(v);
+ float blur=clamp(abs(1./z-1./focus)*19.-.52,0.,7.);
+ if(blur>.28){
+   vec3 sum=raw;
+   float count=1.;
+   vec2 dir=vec2(1.,0.);
+   for(int i=0;i<24;i++){
+     vec2 uv=v+dir*sqrt((float(i)+.5)/24.)*texel*blur;
+     float w=smoothstep(.3,.84,metric(uv)/z);
+     sum+=texture2D(src,uv).rgb*w;count+=w;
+     dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
+   }
+   raw=sum/count;
+ }
+ }
  vec3 c=raw*occlusion(grain);
  vec3 glare=.045*texture2D(nearGlow,v).rgb+.085*texture2D(midGlow,v).rgb+.15*texture2D(wideGlow,v).rgb;
  c+=glare*vec3(1.12,1.,.92);
@@ -119,6 +136,7 @@ export function optics(renderer, scene, camera) {
     frustum: new T.Vector2(),
     clipZ: new T.Vector2(camera.near, camera.far),
     exposure: 0.81,
+    focus: 0,
   });
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), down);
   quad.frustumCulled = false;
@@ -143,6 +161,7 @@ export function optics(renderer, scene, camera) {
       source = dest;
     }
     quad.material = process;
+    process.uniforms.focus.value = camera.userData.focus || 0;
     process.uniforms.texel.value.set(1 / hdr.width, 1 / hdr.height);
     process.uniforms.frustum.value.set(
       1 / camera.projectionMatrix.elements[0],

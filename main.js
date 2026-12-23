@@ -1,3 +1,4 @@
+import { startTake, frameTake, duration } from "./takes.js";
 import { optics } from "./optics.js";
 import "./assets.js";
 import { locations, visit } from "./locations.js";
@@ -30,7 +31,7 @@ const scene = new T.Scene(),
   });
 document.querySelector("#world").append(renderer.domElement);
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1850 / innerWidth, 1.55));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1920 / innerWidth, 1.55));
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -82,7 +83,34 @@ async function boot() {
     ShiftRight: "shift",
     KeyQ: "look",
   };
+  let take = null;
+  function stopTake() {
+    if (!take) return;
+    take.restore();
+    camera.position.copy(take.position);
+    camera.quaternion.copy(take.rotation);
+    camera.fov = take.fov;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    camera.userData.focus = 0;
+    take = null;
+    wasPaused = false;
+    document.body.style.cursor = "";
+    last = performance.now();
+  }
+  function roll(index) {
+    stopTake();
+    drag = false;
+    for (const key in k) k[key] = false;
+    take = startTake(s, index);
+    take.fov = camera.fov;
+    take.position = camera.position.clone();
+    take.rotation = camera.quaternion.clone();
+    take.fresh = true;
+    document.body.style.cursor = "none";
+  }
   function go(i) {
+    stopTake();
     if (!visit(s, i)) return;
     yaw = s.foot ? s.person.a : s.car.a;
     pitch = locations[i].pitch;
@@ -94,6 +122,22 @@ async function boot() {
   onhashchange = () => go(Number(location.hash.slice(1)) - 1);
   onkeydown = (e) => {
     if (e.repeat) return;
+    if (/^Digit[456]$/.test(e.code)) {
+      roll(Number(e.code.slice(-1)) - 4);
+      return;
+    }
+    if (take) {
+      if (e.code === "Escape") {
+        stopTake();
+        return;
+      }
+      if (e.code === "Space") {
+        take.hold = !take.hold;
+        return;
+      }
+      if (e.code === "KeyN") return;
+      if (!/^Digit[123]$/.test(e.code)) return;
+    }
     hud.audio();
     if (e.code === "Escape" || e.code === "KeyM") {
       s.paused = !s.paused;
@@ -133,11 +177,16 @@ async function boot() {
   };
   onkeyup = (e) => (k[bindings[e.code]] = false);
   onblur = () => {
+    if (take) {
+      take.hold = true;
+      return;
+    }
     for (let key in k) k[key] = false;
     drag = false;
     s.paused = true;
   };
   onpointerdown = () => {
+    if (take) return;
     drag = true;
     hud.audio();
   };
@@ -152,7 +201,22 @@ async function boot() {
   function frame(now) {
     let dt = clamp((now - last) / 1000, 0, 0.09);
     last = now;
-    if (!s.paused) {
+    if (take) {
+      if (!take.fresh && (take.hold || take.elapsed >= duration)) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      dt = take.fresh ? 0 : Math.min(dt, duration - take.elapsed);
+      take.fresh = false;
+      take.elapsed += dt;
+      frameTake(take, s, camera, take.elapsed);
+      time.value = s.elapsed;
+      effects(dt, true);
+      const o = s.foot ? s.person : s.car;
+      steam(s.elapsed, o);
+      scene.userData.trackSun(take.index === 0 ? { x: 0, z: 444 } : o);
+      update(dt, k);
+    } else if (!s.paused) {
       if (s.foot && !drag && k.up)
         yaw += ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * dt * 1.68;
       let steps = Math.ceil(dt * 120);

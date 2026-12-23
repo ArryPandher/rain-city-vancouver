@@ -30,7 +30,7 @@ export const curtain = new T.MeshStandardMaterial({
   metalness: 0.65,
   emissive: 0xffbc77,
   emissiveMap: surface("windows"),
-  emissiveIntensity: 0.82,
+  emissiveIntensity: 0.41,
 });
 curtain.onBeforeCompile = (s) => {
   s.vertexShader = s.vertexShader.replace(

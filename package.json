@@ -7,7 +7,8 @@
     "build": "vite build && node pack.js",
     "test": "node --test",
     "smoke": "node scripts/smoke.js",
-    "showcase": "node scripts/showcase.js"
+    "showcase": "node scripts/showcase.js",
+    "film": "node scripts/film.js"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

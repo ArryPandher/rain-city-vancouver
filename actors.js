@@ -33,7 +33,7 @@ function carModel(model) {
     if (!m.isMesh) return;
     let mat = m.material,
       name = mat.name;
-    if (mat.name.endsWith("PAINT")) mat.envMapIntensity = 0.62;
+    if (mat.name.endsWith("PAINT")) mat.envMapIntensity = 0.38;
     if (name.endsWith("TAILLIGHT_REFLECTOR")) {
       mat.emissiveIntensity = 0.85;
       mat.emissive.set(0xff240e);
@@ -46,13 +46,35 @@ function carModel(model) {
     if (name.endsWith("PAINT")) {
       mat.color.set(0xdc3012);
       mat.roughness = 0.24;
-      mat.metalness = 0.65;
-      mat.clearcoat = 1;
+      mat.metalness = 0.47;
+      mat.clearcoat = 0.82;
+      mat.clearcoatRoughness = 0.18;
+      // Intersect the reflected view ray with the suspension planes. Only the
+      // coupe near the span needs these moving reflections over the sky map.
+      mat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <opaque_fragment>",
+          `
+        vec3 world=cameraPosition-transpose(mat3(viewMatrix))*vViewPosition;
+        if(abs(world.x)<9. && world.z>16. && world.z<584.){
+          vec3 ray=transpose(mat3(viewMatrix))*reflect(-normalize(vViewPosition),normal);
+          float d=(sign(ray.x)*9.-world.x)/(abs(ray.x)<.01?.01:ray.x);
+          vec3 hit=world+ray*d;
+          float steel=1.-smoothstep(.05,.26,abs(mod(hit.z+2.5,5.)-2.5));
+          float tower=1.-smoothstep(1.,1.9,min(abs(hit.z-155.),abs(hit.z-445.)));
+          float rail=1.-smoothstep(1.3,1.65,hit.y);
+          float mask=max(steel,max(rail,tower))*(1.-smoothstep(18.,55.,d));
+          outgoingLight*=1.-.41*mask;
+          outgoingLight+=vec3(1.,.56,.29)*.29*exp(-length(vec2(hit.y-8.55,mod(hit.z-12.5,35.)-17.5))*1.4);
+        }
+        #include <opaque_fragment>`,
+        );
+      };
     }
     if (name.endsWith("WINDOWS")) {
       mat.color.set(0x273432);
       mat.opacity = 1;
-      mat.roughness = 0.055;
+      mat.roughness = 0.098;
       mat.metalness = 0.8;
     }
   });
@@ -78,6 +100,31 @@ function carModel(model) {
   model.rotation.y = pi;
   car.add(model);
   shadow(car, 3.55, 6.6);
+  // Low, wind-swept tyre mist. Spread increases with distance from the tyre.
+  const mist = new T.BufferGeometry();
+  const pos = new T.BufferAttribute(new Float32Array(3 * 230), 3);
+  mist.setAttribute("position", pos);
+  const vapour = texture(64, 64, (c) => {
+    let g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "#fff");
+    g.addColorStop(1, "#fff0");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+  });
+  const spray = new T.Points(
+    mist,
+    new T.PointsMaterial({
+      map: vapour,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.047,
+      size: 0.43,
+      color: 0xcfc2b9,
+    }),
+  );
+  spray.frustumCulled = false;
+  spray.visible = false;
+  car.add(spray);
   let lights = [];
   for (let s of [-1, 1]) {
     let bar = new T.Mesh(
@@ -121,7 +168,22 @@ function carModel(model) {
   car.add(mesh);
   return {
     car,
-    update(c, dt, k) {
+    update(c, dt, k, time) {
+      spray.visible = c.v > 9;
+      if (spray.visible) {
+        spray.material.opacity = Math.min(0.054, (c.v - 9) * 0.006);
+        for (let i = 0; i < pos.count; i++) {
+          const t = (time * 1.87 + i * 0.61803) % 1,
+            side = i % 2 ? -1 : 1;
+          pos.setXYZ(
+            i,
+            side * (0.735 + t * (0.36 + 0.44 * Math.sin(i * 657))),
+            0.07 + t * (1 - t) * (0.88 + 0.69 * Math.cos(i * 347)),
+            1.44 + 3.93 * t,
+          );
+        }
+        pos.needsUpdate = true;
+      }
       model.getObjectByName("Object_10").material.emissiveIntensity =
         k.down || k.brake ? 4.1 : 0.85;
       car.position.set(c.x, 0.03, c.z);
@@ -287,7 +349,7 @@ export function actors(scene, s, model, male, female) {
       v: 1.17 + (i % 4) * 0.11,
     });
   return (dt, k) => {
-    main.update(s.car, dt, k);
+    main.update(s.car, dt, k, s.elapsed);
     model.scene
       .getObjectByName("Object_4")
       .material.color.set(paints[s.paint][1]);

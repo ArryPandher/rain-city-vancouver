@@ -89,7 +89,7 @@ export function extras(scene, s) {
   points.frustumCulled = false;
   scene.add(points);
   let next = 0;
-  return (dt) => {
+  return (dt, filming = false) => {
     for (let i = 0; i < items.length; i++) {
       let item = items[i],
         c = caches[i],
@@ -98,7 +98,7 @@ export function extras(scene, s) {
       if (s.found & bit) continue;
       item.position.set(c.x, 1.18 + Math.sin(s.elapsed * 2) * 0.21, c.z);
       item.rotation.y = s.elapsed * 2;
-      if (s.foot && dist(s.person, c) < 2.25) {
+      if (!filming && s.foot && dist(s.person, c) < 2.25) {
         s.found |= bit;
         s.cash += 500;
         tell(s, c.name + "   /   +$500");
@@ -109,12 +109,14 @@ export function extras(scene, s) {
       paint: s.paint,
       found: s.found,
     });
-    if (saved !== data) {
+    if (!filming && saved !== data) {
       saved = data;
       try {
         localStorage.setItem("inlet.v1", data);
       } catch {}
     }
+    points.visible = !filming;
+    if (filming) return;
     let c = s.car;
     for (let i = 1; i < buf.length; i += 3)
       buf[i] = Math.max(-1, buf[i] - dt * 1.85);

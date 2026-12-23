@@ -66,6 +66,10 @@ export function sound() {
     },
     update(s) {
       if (!ctx) return;
+      if (s.filming) {
+        master.gain.setTargetAtTime(0, ctx.currentTime, 0.018);
+        return;
+      }
       let speed = Math.abs(s.car.v),
         t = ctx.currentTime;
       siren.frequency.setTargetAtTime(670 + Math.sin(t * 6) * 205, t, 0.025);

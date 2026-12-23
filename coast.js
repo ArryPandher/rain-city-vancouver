@@ -24,7 +24,7 @@ export function coast(scene, env) {
   scene.add(sun.target);
   const blue = { value: 0 },
     fill = new T.HemisphereLight(0xd7e5ff, 0x857272, 0.78);
-  const sunset = new T.Color(0xc39b8e),
+  const sunset = new T.Color(0xb4968b),
     evening = new T.Color(0x677697);
   scene.userData.trackSun = (o) => {
     const x = Math.round(o.x / 12) * 12,
@@ -36,7 +36,7 @@ export function coast(scene, env) {
     fill.intensity = 0.75 - 0.37 * dusk;
     scene.environmentIntensity = 0.57 - 0.41 * dusk;
     scene.fog.color.copy(sunset).lerp(evening, dusk);
-    scene.fog.density = 0.00155 + dusk * 0.0012;
+    scene.fog.density = 0.00124 + dusk * 0.0012;
     sun.position.set(x - 55.2, 41.1, z - 150);
     sun.target.position.set(x, 0, z);
   };
@@ -88,8 +88,8 @@ export function coast(scene, env) {
   aggregate.anisotropy = 8;
   const base = Reflector.ReflectorShader;
   const sea = new Reflector(new T.PlaneGeometry(3900, 3900), {
-    textureWidth: 1024,
-    textureHeight: 576,
+    textureWidth: 1536,
+    textureHeight: 864,
     multisample: 0,
     shader: {
       ...base,
@@ -150,9 +150,11 @@ export function coast(scene, env) {
  wave+=.08*sin(p*.91+sin(p.yx*.76+tick*.79)+tick*.54);
  wave+=.075*sin(p.yx*.29+sin(p*.13-tick*.4)-tick*.36);
  wave+=.1*sin(vec2(p.y*6.4,p.x*2.6)+p.yx*1.5+tick*1.7+wave.x*6.);
- q+=vec2(.017,.082)*(wave+n*.15);
+ q+=vec2(.019,.099)*(wave+n*.15);
  float shore=smoothstep(0.,2.8,abs(p.y-38.4));
- c=vec3(.004,.019,.036)+texture2D(tDiffuse,q).rgb*vec3(.32,.48,.53)*(.88+wave.y)*(.28+.72*shore);
+ c=vec3(.006,.027,.042)+texture2D(tDiffuse,q).rgb*vec3(.49,.58,.62)*(.88+wave.y)*(.28+.72*shore);
+ float sheen=pow(clamp(.61+wave.y*.87+wave.x*.53,0.,1.),14.);
+ c+=vec3(.12,.16,.19)*sheen*smoothstep(0.,5.,d);
  c+=vec3(1.,.69,.43)*pow(max(0.,dot(normalize(reflect(normalize(pos-cameraPosition),normalize(vec3(wave.x*.42,1.,wave.y*.59)))),normalize(vec3(-.368,.274,-1.)))),280.)*1.3;
  }
  c=mix(c,vec3(.7,.4,.36),smoothstep(280.,1200.,length(cameraPosition-pos)));
