@@ -139,3 +139,7 @@ Photographic textures from Rain City. These retain their respective Creative Com
 - Vancouver Palms Hotel 2011.jpg by Canadian2006. https://commons.wikimedia.org/wiki/File:Vancouver_Palms_Hotel_2011.jpg — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/. Window crops tiled on the upper floors.
 
 Poly Haven CC0 materials https://polyhaven.com/ include Tree Small 02 (Rain City medium mesh and fitted leaves), Cobblestone Floor 05, Comfy Café and Decor Shop by Sergej Majboroda, Red Brick and Green Metal Rust by Rob Tuytel, and Granite Tile by Charlotte Baglioni. Maps were resized or converted and some surfaces use cropped, mirrored or colour-adjusted variants. Curtain wall texture and window emission mask from ambientCG Facade006, CC0 https://ambientcg.com/view?id=Facade006.
+
+## Vancouver street map
+
+© OpenStreetMap contributors. Contains modified OpenStreetMap data, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright. The derived database is vancouver.json, also embedded in the offline build. Extracts dated 2026-10-11 and 2026-11-14.

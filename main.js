@@ -1,6 +1,8 @@
+import "./assets.js";
+import { network, data } from "./network.js";
+import { streetscape } from "./streetscape.js";
 import { startTake, frameTake, duration } from "./takes.js";
 import { optics } from "./optics.js";
-import "./assets.js";
 import { locations, visit } from "./locations.js";
 import { landmarks } from "./landmarks.js";
 
@@ -11,6 +13,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import {
   create,
+  tell,
   step,
   angle,
   interact,
@@ -41,6 +44,22 @@ onresize = resize;
 const s = create(),
   k = {},
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const mapped = location.pathname.endsWith("/Vancouver.html")
+  ? location.search !== "?film"
+  : location.search === "?streets";
+let pending, travel;
+addEventListener(
+  "keydown",
+  (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    const digit = e.code?.match(/^(Digit|Numpad)([123])$/)?.[2] ?? e.key;
+    if (!/^[123]$/.test(digit)) return;
+    e.preventDefault();
+    if (travel) travel(+digit - 1);
+    else pending = +digit - 1;
+  },
+  true,
+);
 async function boot() {
   let [env, ...models] = await Promise.all([
     new HDRLoader().loadAsync("/sunset.hdr"),
@@ -48,9 +67,14 @@ async function boot() {
       loader.loadAsync("/" + f + ".glb"),
     ),
   ]);
+  scene.userData.mapped = mapped;
   coast(scene, env);
-  city(scene);
-  const steam = await landmarks(scene, loader);
+  if (mapped) {
+    s.network = network();
+    s.walkers = s.network.populate(s);
+    streetscape(scene, s.network);
+  } else city(scene);
+  const steam = await landmarks(scene, loader, mapped ? data : null);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const effects = extras(scene, s),
@@ -109,20 +133,67 @@ async function boot() {
     take.fresh = true;
     document.body.style.cursor = "none";
   }
-  function go(i) {
-    stopTake();
-    if (!visit(s, i)) return;
+  let saved;
+  const nav = document.getElementById("travel");
+  renderer.domElement.tabIndex = 0;
+  nav.onpointerdown = (e) => e.stopPropagation();
+  nav.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    renderer.domElement.focus({ preventScroll: true });
+    if (b.id === "resumeRun") resume();
+    else go(+b.dataset.index);
+  };
+  function resetCamera() {
+    wasPaused = drag = false;
     yaw = s.foot ? s.person.a : s.car.a;
-    pitch = locations[i].pitch;
-    offset = view = 0;
-    drag = false;
-    for (let key in k) k[key] = false;
+    pitch = offset = view = 0;
+    for (const key in k) k[key] = false;
   }
-  if (/^#[123]$/.test(location.hash)) go(Number(location.hash.slice(1)) - 1);
+  function resume() {
+    if (!saved) return;
+    const { cash, found, paint } = s;
+    Object.assign(s, saved, { cash, found, paint, paused: false, away: false });
+    saved = null;
+    resetCamera();
+    tell(s, "Run resumed");
+  }
+  function go(i) {
+    if (!locations[i]) return;
+    stopTake();
+    if (s.phase === "running") {
+      saved = structuredClone(s);
+      s.phase = "roam";
+      s.away = true;
+    }
+    if (!visit(s, i)) return;
+    if (mapped) {
+      const [x, z, a] = s.network.starts[i];
+      Object.assign(s.car, { x, z, a });
+      s.firstPerson = s.foot = false;
+      for (const t of s.traffic)
+        if (Math.hypot(t.x - x, t.z - z) < 12) {
+          t.along = t.line.len * 0.23;
+          s.network.advance(t, 0, s.car);
+        }
+    }
+    resetCamera();
+    if (!mapped) pitch = locations[i].pitch;
+    tell(s, locations[i].name, 1.25);
+  }
+  travel = go;
+  if (pending != null) go(pending);
+  else if (/^#[123]$/.test(location.hash)) go(+location.hash[1] - 1);
+  else if (mapped) go(2);
   onhashchange = () => go(Number(location.hash.slice(1)) - 1);
   onkeydown = (e) => {
-    if (e.repeat) return;
+    if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey)
+      return;
     if (/^Digit[456]$/.test(e.code)) {
+      if (mapped) {
+        tell(s, "Open Film scenes to use 4–6");
+        return;
+      }
       roll(Number(e.code.slice(-1)) - 4);
       return;
     }
@@ -136,17 +207,14 @@ async function boot() {
         return;
       }
       if (e.code === "KeyN") return;
-      if (!/^Digit[123]$/.test(e.code)) return;
+      return;
     }
     hud.audio();
     if (e.code === "Escape" || e.code === "KeyM") {
       s.paused = !s.paused;
       return;
     }
-    if (/^Digit[123]$/.test(e.code)) {
-      go(+e.code.slice(-1) - 1);
-      return;
-    }
+
     if (s.paused) return;
     if (e.code === "KeyF") {
       interact(s);
@@ -154,7 +222,7 @@ async function boot() {
       pitch = 0;
     }
     if (e.code === "KeyR") recover(s);
-    if (e.code === "KeyG") toggle(s);
+    if (e.code === "KeyG" && !mapped) saved ? resume() : toggle(s);
     if (e.code === "KeyP") respray(s);
     if (e.code === "KeyC") {
       if (s.foot) s.firstPerson = !s.firstPerson;
@@ -245,11 +313,13 @@ async function boot() {
         dz = Math.cos(a) * Math.cos(elev);
       for (let r = 0.35; r < d; r += 0.25)
         if (
-          obstacles.some(
-            ([x, z, w, h]) =>
-              Math.abs(o.x + dx * r - x) < w + 0.12 &&
-              Math.abs(o.z + dz * r - z) < h + 0.12,
-          )
+          mapped
+            ? !s.network.clear(o.x + dx * r, o.z + dz * r, 0.12)
+            : obstacles.some(
+                ([x, z, w, h]) =>
+                  Math.abs(o.x + dx * r - x) < w + 0.12 &&
+                  Math.abs(o.z + dz * r - z) < h + 0.12,
+              )
         ) {
           d = r;
           break;

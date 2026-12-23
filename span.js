@@ -4,7 +4,7 @@ const paint = 0x49877b,
   trim = 0x72ae97,
   iron = 0x193239;
 const leds = new T.MeshBasicMaterial({ color: new T.Color(6, 6, 6) });
-export function portals(scene) {
+export function portals(scene, mapped = false) {
   const arch = new T.Shape();
   const bottom = (x) => 11.7 - 0.054 * x * x;
   arch.moveTo(-9, 14.1);
@@ -77,11 +77,11 @@ export function portals(scene) {
     for (let s of [-1, 1]) {
       box(paint, s * 8.55, 3.7, z, 0.26, 7.4, 0.95);
       beam(trim, [s * 8.55, 5.13, z], [s * 7.15, 6.6, z], 0.17);
-      for (let x of [-6, -2, 2, 6]) {
+      for (let x of mapped ? [-3.7, 0, 3.7] : [-6, -2, 2, 6]) {
         const Z = z + 0.72 * s;
         box(0x101618, x, 6.92, z + 0.5 * s, 1.37, 1.38, 0.36);
         box(iron, x, 7.65, z + 0.68 * s, 1.46, 0.08, 0.62);
-        const open = x * s > 0,
+        const open = x * s > 0 || (mapped && x === 0 && s === 1),
           c = open ? 0x3eff92 : 0xff2716;
         for (let k of [-1, 1])
           beam(

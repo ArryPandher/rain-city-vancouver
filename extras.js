@@ -57,7 +57,7 @@ export function extras(scene, s) {
       s.found = v.found;
     }
   } catch {}
-  const items = caches.map((c) => {
+  const items = (s.network ? [] : caches).map((c) => {
     let group = new T.Group();
     scene.add(group);
     let m = new T.Mesh(

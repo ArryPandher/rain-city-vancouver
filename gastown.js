@@ -60,7 +60,7 @@ function room(file) {
  }`,
   });
 }
-const interiors = [room("comfy_cafe"), room("decor_shop")];
+export const interiors = [room("comfy_cafe"), room("decor_shop")];
 const shops = [
   "PORTSIDE  ROASTERS",
   "MERCER  &  CO.",
@@ -75,7 +75,7 @@ const shops = [
   "SALT & CEDAR",
   "WESTERN RECORDS",
 ];
-const placards = shops.map(
+export const placards = shops.map(
   (label, i) =>
     new T.MeshBasicMaterial({
       map: texture(1024, 128, (c) => {

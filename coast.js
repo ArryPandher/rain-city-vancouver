@@ -30,7 +30,12 @@ export function coast(scene, env) {
     const x = Math.round(o.x / 12) * 12,
       z = Math.round(o.z / 12) * 12;
     const dusk =
-      1 - T.MathUtils.smoothstep(Math.hypot(o.x - 249, o.z + 100), 60, 215);
+      1 -
+      T.MathUtils.smoothstep(
+        scene.userData.mapped ? 500 : Math.hypot(o.x - 249, o.z + 100),
+        60,
+        215,
+      );
     blue.value = dusk;
     sun.intensity = 2.24 - 2.14 * dusk;
     fill.intensity = 0.75 - 0.37 * dusk;
@@ -77,6 +82,14 @@ export function coast(scene, env) {
   );
   sky.renderOrder = -100;
   scene.add(sky);
+  if (scene.userData.mapped) {
+    const track = scene.userData.trackSun;
+    scene.userData.trackSun = (o) => {
+      sky.position.set(o.x, 0, o.z);
+      track(o);
+    };
+    return;
+  }
   const load = (name, file = "asphalt_02") => {
     const t = new T.TextureLoader().load("/" + file + "-" + name + ".jpg");
     t.wrapS = t.wrapT = T.RepeatWrapping;

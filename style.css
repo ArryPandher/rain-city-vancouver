@@ -298,3 +298,68 @@ p kbd {
     font-size: 18px;
   }
 }
+#world canvas:focus {
+  outline: none;
+}
+#travel {
+  position: absolute;
+  top: 4.8vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  pointer-events: auto;
+  white-space: nowrap;
+  background: #0c1929ce;
+  border: 1px solid #ffffff40;
+  border-radius: 7px;
+  overflow: hidden;
+}
+#travel button,
+#travel a {
+  cursor: pointer;
+  font: 700 14px Barlow;
+  color: white;
+  background: none;
+  border: 0;
+  padding: 11px 13px;
+  text-decoration: none;
+}
+#travel a {
+  color: var(--ice);
+  border-left: 1px solid #ffffff42;
+}
+#travel button:hover,
+#travel a:hover {
+  background: #ffffff29;
+}
+#travel button[aria-current],
+#travel button:focus-visible {
+  color: #111f29;
+  background: var(--gold);
+}
+#osm {
+  position: absolute;
+  bottom: 2vh;
+  left: 5vw;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+@media (max-width: 1160px) {
+  #travel {
+    top: 14vh;
+  }
+  #pause:not([hidden]) ~ #travel {
+    top: 1vh;
+  }
+}
+@media (max-width: 630px) {
+  #travel button,
+  #travel a {
+    font-size: 11px;
+    padding: 10px 5px;
+  }
+  #travel {
+    max-width: 100%;
+    overflow: auto;
+  }
+}

@@ -2,6 +2,17 @@
 
 A standalone Vancouver-inspired courier game for desktop Chrome and WebGL 2. Start on the suspension bridge, cross the inlet toward downtown, and follow the yellow markers. The clock starts at the first gate. Press G for unrestricted exploration.
 
+## Vancouver street map
+
+Open **Vancouver.html** for the mapped free-roam version. It starts on Water Street beside the Steam Clock. Click **1 Lions Gate**, **2 Canada Place** or **3 Gastown**, or use the same number keys. Drive with WASD, press F to walk or get back in, R to recover and M for the north-up map. The current street appears in the upper left. H hides the controls for filming.
+
+**Film scenes** opens the original compact courier world, which has the detailed cinematic locations, contracts and camera moves. **Street map** returns to mapped free roam. Switching between worlds reloads the game and resets active runs. Travelling with the numbered buttons stays in the current world.
+
+The street version uses a clipped OpenStreetMap extract with distances in metres east and south of 49.283, -123.12. It includes downtown, the West End, the Stanley Park Causeway and Lions Gate Bridge. Building footprints and roads are simplified. Heights, storefronts, signals, lane widths, the northern water extension and landscaping are approximate. Terrain is flat. Traffic does not enforce one-way restrictions or grade separation. Walking and driving are confined to streets and adjacent sidewalks.
+
+The derived database is checked in as `vancouver.json` under ODbL 1.0. © OpenStreetMap contributors, see [copyright and licence](https://www.openstreetmap.org/copyright). To regenerate from the local OSM source extracts, install Python Shapely 2 and run `python3 scripts/map.py "/path/to/public/data"` with the folder containing the source `vancouver.json` and `vancouver-roads.json`. The app and build do not require Python. Run `npm run streets` after building to exercise both modes in offline Chrome.
+
+
 ## Play
 
 Open the generated Inlet.html directly in Chrome. Building from this independent branch takes Node 22.12+ and npm.
@@ -46,7 +57,7 @@ See [credits](CREDITS.md) for art and software attribution.
 
 ## Vancouver scene shortcuts
 
-Press **1** for the suspension bridge, **2** for Canada Place or **3** for Gastown. The same numbers work as URL fragments. These enter free roam and preserve earnings and pickups. Use G to leave a running contract before travelling. H hides the HUD, mission graphics and teal markers. Drag to look around. C changes cameras in the car and switches between first and third person on foot. F returns you to the coupe from either walking arrival point.
+Press **1** for the suspension bridge, **2** for Canada Place or **3** for Gastown. The same numbers work as URL fragments. These enter free roam and preserve earnings and pickups. Travel suspends a running contract. Click Resume run or press G to restore it. H hides the HUD, mission graphics and teal markers. Drag to look around. C changes cameras in the car and switches between first and third person on foot. F returns you to the coupe from either walking arrival point.
 
 The sunset horizon uses a Vancouver photographic panorama. The nearby buildings, quay, vehicles and street furnishings are rendered in 3D. Windows use images projected onto virtual rooms. These are exterior scenes and the landmark placements are fictionalized. Occasional texture repetition, object clipping, pedestrian overlap and shader compilation pauses are possible.
 
@@ -60,7 +71,7 @@ After building, run `npm run showcase` to exercise the scene shortcuts, cameras 
 
 ## Filming
 
-The numeric row above the letters operates both sets of shortcuts. **1–3** are playable locations. **4–6** play silent eight-second camera moves with the cursor, map, pickups and mission graphics hidden. They temporarily suspend the current run.
+The number row operates both sets of shortcuts. Numpad 1–3 and the on-screen buttons also switch locations. **1–3** are playable locations. **4–6** play silent eight-second camera moves with the cursor, map, pickups and mission graphics hidden. They temporarily suspend the current run.
 
 | Key | Camera |
 | --- | --- |

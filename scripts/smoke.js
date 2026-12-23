@@ -47,6 +47,20 @@ try {
   await page.keyboard.up("w");
   await press("m");
   await page.waitForSelector("#big");
+  const checkpoint = await page.locator("#objective").textContent();
+  await press("2");
+  await page.waitForSelector("#resumeRun");
+  await page.locator('[data-index="2"]').click();
+  await page.waitForFunction(
+    () => document.querySelector("#zone").textContent === "Gastown",
+  );
+  await page.locator("#resumeRun").click();
+  await page.waitForFunction(
+    (c) => document.querySelector("#objective").textContent === c,
+    checkpoint,
+  );
+  await press("m");
+  await page.waitForSelector("#big");
   await press("Escape");
   await page.waitForSelector("#big", { state: "hidden" });
   await press("r");

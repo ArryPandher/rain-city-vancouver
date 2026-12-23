@@ -98,9 +98,7 @@ function place(scene, model, x, y, z, scale, rotation = 0) {
   scene.add(parent);
   return parent;
 }
-function clock(scene, model) {
-  const x = 219,
-    z = -88.1;
+function clock(scene, model, x = 219, z = -88.1) {
   place(scene, model, x, 0.13, z, [1.08, 1.08, 1.08]);
   model.scene.getObjectByName("gastown-steam-clock-0-glow").visible = false;
   model.scene.getObjectByName("gastown-steam-clock-0-brick").visible = false;
@@ -289,7 +287,7 @@ function clock(scene, model) {
     });
   };
 }
-export async function landmarks(scene, loader) {
+export async function landmarks(scene, loader, map) {
   const [pier, timer, centre, marine, maple] = await Promise.all(
     [
       "canada-place",
@@ -299,6 +297,12 @@ export async function landmarks(scene, loader) {
       "maple",
     ].map((n) => loader.loadAsync("/" + n + ".glb")),
   );
+  if (map) {
+    place(scene, pier, 632, -0.8, -618, [0.92, 0.93, 0.92], Math.PI - 1.07);
+    place(scene, centre, 588, 0, -191, [0.87, 1, 0.8], -0.78);
+    place(scene, marine, 204, 0, -499, [1, 1, 1], -0.45);
+    return clock(scene, timer, ...map.clock);
+  }
   place(scene, pier, -164, -0.8, 106, [0.57, 0.74, 0.57], pi);
   const wind = terrace(scene, maple);
   place(scene, centre, 35, 0, -50, [0.615, 0.85, 0.61]);

@@ -190,7 +190,7 @@ export function interact(s) {
     for (const d of [-1.7, 1.7, -2.8, 2.8]) {
       let x = c.x + d * Math.cos(c.a),
         z = c.z + d * Math.sin(c.a);
-      if (clear(x, z, 0.38)) {
+      if ((s.network?.clear ?? clear)(x, z, 0.38)) {
         Object.assign(p, { x, z, a: c.a });
         s.foot = true;
         c.v = c.slip = 0;
@@ -202,6 +202,19 @@ export function interact(s) {
 }
 export function recover(s) {
   let c = s.car;
+  if (s.network) {
+    const l = s.network.nearest(c.x, c.z);
+    Object.assign(c, {
+      x: l.x,
+      z: l.z,
+      a: l.a + (Math.cos(c.a - l.a) < 0 ? Math.PI : 0),
+      v: 0,
+      slip: 0,
+      steer: 0,
+    });
+    s.foot = false;
+    return;
+  }
   let best = Infinity,
     next;
   for (const [x, z, X, Z] of roads) {
@@ -232,11 +245,11 @@ export function restart(s) {
   if (job === 1) Object.assign(s.car, { x: -303, z: -28 });
   if (job === 2) Object.assign(s.car, { x: 2.5, z: 699 });
 }
-function move(o, dx, dz, r) {
+function move(o, dx, dz, r, check = clear) {
   let hit = false;
-  if (clear(o.x + dx, o.z, r)) o.x += dx;
+  if (check(o.x + dx, o.z, r)) o.x += dx;
   else hit = true;
-  if (clear(o.x, o.z + dz, r)) o.z += dz;
+  if (check(o.x, o.z + dz, r)) o.z += dz;
   else hit = true;
   return hit;
 }
@@ -277,7 +290,7 @@ export function step(s, k, dt, yaw) {
       p.a += angle(a - p.a) * Math.min(1, dt * 13);
       let future = { x: p.x + v * Math.sin(a), z: p.z - v * Math.cos(a) };
       if (dist(c, future) > 1.45 || dist(c, future) > dist(c, p))
-        move(p, v * Math.sin(a), -v * Math.cos(a), 0.36);
+        move(p, v * Math.sin(a), -v * Math.cos(a), 0.36, s.network?.clear);
     }
   } else {
     const speed = Math.abs(c.v);
@@ -305,7 +318,16 @@ export function step(s, k, dt, yaw) {
     c.slip += (-spin * c.v - c.slip * (k.brake ? 2.8 : 9)) * dt;
     const dx = (Math.sin(c.a) * c.v + Math.cos(c.a) * c.slip) * dt,
       dz = (-Math.cos(c.a) * c.v + Math.sin(c.a) * c.slip) * dt;
-    if (move(c, dx, dz, 1.32)) crash(s, speed);
+    if (move(c, dx, dz, 1.32, s.network?.clear)) crash(s, speed);
+  }
+  if (s.network) {
+    if ((s.nextTraffic ?? 0) <= s.elapsed) {
+      const delta = Math.min(0.06, s.elapsed - (s.lastTraffic ?? s.elapsed));
+      s.lastTraffic = s.elapsed;
+      s.nextTraffic = s.elapsed + 0.025;
+      for (const t of s.traffic) s.network.advance(t, delta, c);
+    }
+    return;
   }
   for (const t of s.traffic) {
     let before = t.along;

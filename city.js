@@ -23,7 +23,7 @@ import {
 const steel = 0x417e74,
   dark = 0x22333c,
   ivory = 0xfff2d5;
-function bridge(scene, x) {
+export function bridge(scene, x) {
   for (let side of [-1, 1]) {
     const X = x + side * 9;
     box(0x41474b, X, 0.36, 300, 0.38, 0.72, 574, mineral);
@@ -84,7 +84,7 @@ function bridge(scene, x) {
       box(0xffd58c, X, y + 0.38, z, 0.17, 0.18, 0.17, lit);
     }
   }
-  if (!x) portals(scene);
+  if (!x) portals(scene, scene.userData.mapped);
 }
 function streets() {
   for (let [x, z, X, Z] of roads) {

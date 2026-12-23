@@ -306,21 +306,22 @@ export function actors(scene, s, model, male, female) {
     }
     return car;
   }
-  for (const [x, z, c] of [
-    [234, -91.62, 0x516375],
-    [261, -91.62, 0x283138],
-    [243, -108.46, 0xebd4bf],
-    [277, -108.46, 0x3a2624],
-  ]) {
-    const car =
-      x === 234 ? coupe(c) : vehicle(c, x === 261 ? "van" : "suv", true);
-    if (x !== 234) shadow(car, 3.5, 6.2);
-    car.position.set(x, 0.018, z);
-    car.rotation.y = z > -100 ? -pi / 2 : pi / 2;
-    obstacles.push([x, z, 2.14, 0.91]);
-    scene.add(car);
-  }
-  const cars = s.traffic.map((t, i) => {
+  if (!s.network)
+    for (const [x, z, c] of [
+      [234, -91.62, 0x516375],
+      [261, -91.62, 0x283138],
+      [243, -108.46, 0xebd4bf],
+      [277, -108.46, 0x3a2624],
+    ]) {
+      const car =
+        x === 234 ? coupe(c) : vehicle(c, x === 261 ? "van" : "suv", true);
+      if (x !== 234) shadow(car, 3.5, 6.2);
+      car.position.set(x, 0.018, z);
+      car.rotation.y = z > -100 ? -pi / 2 : pi / 2;
+      obstacles.push([x, z, 2.14, 0.91]);
+      scene.add(car);
+    }
+  const cars = s.traffic.slice(0, s.network ? 90 : undefined).map((t, i) => {
     let m =
       i === 22 || i === 4
         ? coupe(i === 22 ? 0x526373 : 0xcfc4bf)
@@ -332,7 +333,7 @@ export function actors(scene, s, model, male, female) {
     scene.add(m);
     return m;
   });
-  const paths = promenade(scene);
+  const paths = s.network ? s.walkers : promenade(scene);
   const crowd = Array.from({ length: 24 }, (_, i) => {
     let npc = human(
       i % 2 ? male : female,
@@ -369,6 +370,7 @@ export function actors(scene, s, model, male, female) {
   walkers = walkers.filter(
     (w) => !(w.origin === 250 && Math.abs(w.z + 100) < 14),
   );
+  if (s.network) walkers = [];
   walkers.push(...paths);
   return (dt, k) => {
     main.update(s.car, dt, k, s.elapsed);
@@ -387,8 +389,28 @@ export function actors(scene, s, model, male, female) {
     if (s.foot)
       hero.update(s.person, dt, s.person.moving ? (s.person.run ? 2 : 1) : 0);
     let o = s.foot ? s.person : s.car;
+    let visible = s.traffic;
+    if (s.network) {
+      const nearby = new Set(
+        s.traffic
+          .filter((t) => dist(o, t) < 245)
+          .sort((a, b) => dist(o, a) - dist(o, b))
+          .slice(0, cars.length),
+      );
+      visible = cars.map((m) =>
+        nearby.delete(m.userData.driver) ? m.userData.driver : null,
+      );
+      const incoming = nearby.values();
+      cars.forEach((m, i) => {
+        m.userData.driver = visible[i] ??= incoming.next().value;
+      });
+    }
     cars.forEach((m, i) => {
-      let t = s.traffic[i];
+      let t = visible[i];
+      if (!t) {
+        m.visible = false;
+        return;
+      }
       m.visible = dist(o, t) < 245;
       if (!m.visible) return;
       for (const axle of m.userData.axles)

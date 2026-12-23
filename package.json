@@ -8,7 +8,8 @@
     "test": "node --test",
     "smoke": "node scripts/smoke.js",
     "showcase": "node scripts/showcase.js",
-    "film": "node scripts/film.js"
+    "film": "node scripts/film.js",
+    "streets": "node scripts/streets.js"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

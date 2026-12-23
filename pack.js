@@ -39,3 +39,4 @@ html = html.replace(
     "</pre></body>",
 );
 writeFileSync("Inlet.html", html);
+writeFileSync("Vancouver.html", html);
