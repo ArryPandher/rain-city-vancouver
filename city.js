@@ -1,3 +1,4 @@
+import { curtain, rooms } from "./materials.js";
 import * as T from "three";
 import { blocks, roads } from "./sim.js";
 import {
@@ -98,7 +99,16 @@ const faces = [0, 1, 2].map(facade);
 function tower(x, z, w, h, d, type) {
   let c = [0x96d0d6, 0xffc9a0, 0xe4dbe0][type],
     trim = type === 1 ? 0x69483b : 0xa8afb0;
-  box(c, x, h / 2 + 6, z, w, h, d, faces[type]);
+  box(
+    type === 0 ? 0xc1d9e3 : c,
+    x,
+    h / 2 + 6,
+    z,
+    w,
+    h,
+    d,
+    type === 0 ? curtain : faces[type],
+  );
   box(trim, x, h + 6, z, w + 1, 0.64, d + 1);
   box(dark, x, h + 7, z, w * 0.61, 2.25, d * 0.7);
   if (h > 60) {
@@ -187,6 +197,7 @@ shops.map = shops.emissiveMap = texture(1024, 128, (ctx, w, h) => {
   }
 });
 shops.map.wrapS = shops.map.wrapT = T.RepeatWrapping;
+const glassPlane = new T.PlaneGeometry();
 function district() {
   let names = [
     "S P A D I N A",
@@ -205,7 +216,7 @@ function district() {
       distillery(x, z);
       continue;
     }
-    box(0xaba5a0, x, 0.05, z, 81, 0.16, 81, sidewalk);
+    box(0xddd8d4, x, 0.05, z, 81, 0.16, 81, sidewalk);
     for (let a of [-1, 1]) {
       box(0x99938c, x + a * 40.45, 0.072, z, 0.21, 0.146, 81);
       box(0x99938c, x, 0.072, z + a * 40.45, 81, 0.146, 0.21);
@@ -242,6 +253,41 @@ function district() {
         const front = z + 35 * side;
         for (let shop = -28; shop < 34; shop += 14) {
           const X = x + shop;
+          for (let k of [-1, 1]) {
+            add(
+              glassPlane,
+              rooms[
+                Math.abs((shop / 14 + (x + 50) / 100 + (side > 0 ? 0 : 1)) % 2)
+              ],
+              k > 0 ? 0xffecd9 : 0xffcba8,
+              X + 4.04 * k,
+              2.42,
+              front + side * 0.16,
+              5.87,
+              3.81,
+              1,
+              [0, side > 0 ? 0 : pi, 0],
+            );
+            for (let j of [-1, 0, 1])
+              box(
+                0x27262b,
+                X + k * 4.04 + j * 1.56,
+                2.42,
+                front + side * 0.22,
+                0.063,
+                3.82,
+                0.092,
+              );
+            box(
+              0x352d2d,
+              X + k * 4.04,
+              3.69,
+              front + side * 0.23,
+              5.82,
+              0.094,
+              0.12,
+            );
+          }
           box(0x151c26, X, 0.42, front, 13.9, 0.51, 0.37);
           for (let k of [-1, 1]) {
             box(0x161e25, X + k * 1.21, 2.23, front, 0.147, 4.3, 0.42);

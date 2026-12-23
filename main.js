@@ -1,4 +1,6 @@
 import "./assets.js";
+import { ready } from "./materials.js";
+import { lens, reflections, postcard } from "./lens.js";
 import { extras, respray, toggle } from "./extras.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -15,7 +17,7 @@ import {
   obstacles,
   clamp,
 } from "./sim.js";
-import { coast, time } from "./coast.js";
+import { coast, time, beams } from "./coast.js";
 import { city } from "./city.js";
 import { actors } from "./actors.js";
 import { ui } from "./ui.js";
@@ -44,9 +46,14 @@ async function boot() {
       loader.loadAsync("/" + f + ".glb"),
     ),
   ]);
-  coast(scene, env);
+  const sea = coast(scene, env);
+  await ready();
   const animateCity = city(scene, s);
   jump(s, ["#king", "#mills"].indexOf(location.hash) + 1);
+  animateCity();
+  const probe = reflections(scene, renderer, models[0].scene, sea);
+  const render = lens(renderer, scene, camera);
+  let showcase = false;
   const effects = extras(scene, s),
     update = actors(scene, s, ...models),
     hud = ui(s, scene);
@@ -74,8 +81,13 @@ async function boot() {
   onkeydown = (e) => {
     if (e.repeat) return;
     hud.audio();
-    if (/^Digit[123]$/.test(e.code)) {
-      jump(s, Number(e.code.slice(-1)) - 1);
+    if (/^Digit[1-6]$/.test(e.code)) {
+      const n = Number(e.code.slice(-1)) - 1;
+      jump(s, n % 3);
+      s.hidden = showcase = n >= 3;
+      if (n === 5) Object.assign(s.car, { x: 396, z: -53, a: 0.04 });
+      if (n === 4) s.trams[0].x = -333;
+      for (let key in k) k[key] = false;
       yaw = s.car.a;
       view = pitch = offset = 0;
       drag = false;
@@ -86,6 +98,10 @@ async function boot() {
       return;
     }
     if (s.paused) return;
+    if (showcase && e.code !== "KeyN") {
+      showcase = s.hidden = false;
+      if (e.code === "KeyH") return;
+    }
     if (e.code === "KeyF") {
       interact(s);
       offset = 0;
@@ -121,6 +137,7 @@ async function boot() {
     s.paused = true;
   };
   onpointerdown = () => {
+    if (showcase) showcase = s.hidden = false;
     drag = true;
     hud.audio();
   };
@@ -144,6 +161,8 @@ async function boot() {
       animateCity();
       effects(dt);
       update(dt, k);
+      probe(s.car);
+      beams.value.set(s.car.x, s.car.z, Math.sin(s.car.a), -Math.cos(s.car.a));
       let o = s.foot ? s.person : s.car,
         speed = s.foot ? 0 : Math.abs(o.v);
       if (!s.foot) {
@@ -195,6 +214,7 @@ async function boot() {
             : 59 + speed * 0.32 + (s.boosting ? 7 : 0)) -
           camera.fov) *
         Math.min(1, dt * 5);
+      if (showcase) postcard(camera, s.job);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
     }
@@ -204,7 +224,7 @@ async function boot() {
     }
     wasPaused = s.paused;
     hud.draw(camera, yaw, dt);
-    renderer.render(scene, camera);
+    render();
     document.getElementById("load")?.remove();
     requestAnimationFrame(frame);
   }

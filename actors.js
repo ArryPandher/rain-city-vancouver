@@ -38,17 +38,23 @@ function carModel(model) {
       mat.transparent = true;
       mat.opacity = 0.45;
     }
+    if (name.endsWith("TAILLIGHT_REFLECTOR")) {
+      mat.emissive.set(0xff1507);
+      mat.emissiveIntensity = 1.28;
+      mat.color.set(0x9e0705);
+    }
     if (name.endsWith("PAINT")) {
       mat.color.set(0xdc3012);
-      mat.roughness = 0.24;
-      mat.metalness = 0.65;
-      mat.clearcoat = 1;
+      mat.roughness = 0.25;
+      mat.metalness = 0.16;
+      mat.clearcoat = 0.4;
+      mat.clearcoatRoughness = 0.23;
     }
     if (name.endsWith("WINDOWS")) {
       mat.color.set(0x1b2734);
       mat.opacity = 1;
-      mat.roughness = 0.13;
-      mat.metalness = 0.55;
+      mat.roughness = 0.061;
+      mat.metalness = 0.8;
     }
   });
   model.updateMatrixWorld();
@@ -73,6 +79,13 @@ function carModel(model) {
   model.rotation.y = pi;
   car.add(model);
   shadow(car, 3.55, 6.6);
+  for (let x of [-0.72, 0.72])
+    for (let z of [-1.35, 1.24]) {
+      const tire = new T.Group();
+      tire.position.set(x, 0, z);
+      shadow(tire, 0.76, 1.04);
+      car.add(tire);
+    }
   let lights = [];
   for (let s of [-1, 1]) {
     let bar = new T.Mesh(
@@ -89,7 +102,7 @@ function carModel(model) {
       lamp.rotation.y = pi;
       lamp.position.set(x * s, 0.598, -2.016);
       car.add(lamp);
-      flare(car, x * s, 0.6, -2.05, 0.83, 0xffdeb4);
+      flare(car, x * s, 0.6, -2.05, 0.41, 0xffdeb4);
     }
     lights.push(flare(car, s * 0.54, 0.65, 2.21, 1.47, 0xff2810));
   }
@@ -97,9 +110,14 @@ function carModel(model) {
     c.fillStyle = "#e7dfcc";
     c.fillRect(0, 0, 512, 128);
     c.fillStyle = "#273350";
-    c.font = "bold 98px monospace";
+    c.font = "bold 85px monospace";
     c.textAlign = "center";
-    c.fillText("YYZ  416", 256, 97, 468);
+    c.fillText("YYZ  416", 256, 104, 468);
+    c.font = "bold 22px sans-serif";
+    c.fillText("O N T A R I O", 256, 23);
+    c.strokeStyle = "#343a56";
+    c.lineWidth = 5;
+    c.strokeRect(3, 3, 506, 122);
   });
   let mesh = new T.Mesh(
     new T.PlaneGeometry(0.47, 0.118),
@@ -117,7 +135,7 @@ function carModel(model) {
         w.spin.rotation.x += (dt * c.v) / 0.31;
         if (w.front) w.pivot.rotation.y = -c.steer * 0.44;
       }
-      for (let l of lights) l.scale.setScalar(k.down || k.brake ? 2.56 : 1.11);
+      for (let l of lights) l.scale.setScalar(k.down || k.brake ? 1.82 : 0.77);
     },
   };
 }
@@ -270,7 +288,7 @@ export function actors(scene, s, model, male, female) {
       hero.update(s.person, dt, s.person.moving ? (s.person.run ? 2 : 1) : 0);
     if (s.foot)
       hero.group.position.y = 0.035 + pavement(s.person.x, s.person.z);
-    main.car.position.y = 0.03 + pavement(s.car.x, s.car.z);
+    main.car.position.y = 0.003 + pavement(s.car.x, s.car.z);
     let o = s.foot ? s.person : s.car;
     cars.forEach((m, i) => {
       let t = s.traffic[i];

@@ -4,6 +4,12 @@ A single-player driving and walking game for desktop Chrome with WebGL 2. Drive 
 
 ![Queens Quay](evidence/queens-quay.jpg)
 
+## Roadside views
+
+Press **4** for the [waterfront skyline](evidence/skyline.jpg), **5** for the [streetcar](evidence/streetcar.jpg) or **6** for [Mill No. 3](evidence/mill.jpg). Each restarts the scene with a low camera and the HUD hidden. The world keeps moving. Press W to drive away or F to step out.
+
+These views use the playable geometry. The car reflects three precomputed district views, while wet surfaces reflect the live scene. Shop windows project photographed interiors. Contact shading and highlight rolloff run on devices with floating-point render target support.
+
 ## Play
 
 Open **TorontoDrive.html** in Chrome. The local standalone file embeds the models, textures, fonts, code and credits. No server or network is needed. To generate that file from this branch, use Node 22.12+ and npm.
@@ -39,6 +45,6 @@ The first gate or film pickup starts the timer. The personal records on the [pau
 
 ## Verification and scope
 
-`npm test` drives all three routes in simulation using steering and pedals and checks pickup, pursuit, collision, recovery, restart and speed rules. After building, `npm run smoke` uses Playwright and installed Chrome on macOS with networking disabled. It tests the standalone file, scene shortcuts and early gameplay in each mission and writes six 1536 × 864 gameplay captures to `evidence/`.
+`npm test` drives all three routes in simulation using steering and pedals and checks pickup, pursuit, collision, recovery, restart and speed rules. After building, `npm run smoke` uses Playwright and installed Chrome on macOS with networking disabled. It tests the standalone file, scene shortcuts and early gameplay in each mission and writes nine 1536 × 864 gameplay captures to `evidence/`.
 
 Built from Inlet at 787329b with new procedural Toronto scenery, tram models, routes and gameplay. See [credits](CREDITS.md) for shared licensed art and software. The grid and landmarks are compressed artistic interpretations. Buildings are exteriors. Vehicles and pedestrians use fixed lanes and loops. Collision shapes are approximate and smaller props are decorative. Designed for keyboard and mouse.

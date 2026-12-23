@@ -120,6 +120,24 @@ try {
   console.log(
     "Mills sprint, remote entry rejection, speed bonus, paused jump, HUD passed",
   );
+  for (const [key, name] of [
+    ["4", "skyline"],
+    ["5", "streetcar"],
+    ["6", "mill"],
+  ]) {
+    await press(key);
+    await page.waitForSelector("#hud", { state: "hidden" });
+    await shot(name);
+    await page.keyboard.down("w");
+    await page.waitForSelector("#hud", { state: "visible" });
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").textContent) > 8,
+    );
+    await page.keyboard.up("w");
+  }
+  console.log(
+    "All three live roadside views passed including transition to driving",
+  );
   for (let [hash, name] of [
     ["#king", "King Street"],
     ["#mills", "Distillery"],

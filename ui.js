@@ -123,7 +123,7 @@ export function ui(s, scene) {
  <div id="dash"><b id="speed"></b><b id="unit"><span id="gear"></span>KM/H</b><div id="meter"><i id="fill"></i></div><small id="boost"></small></div>
  <div id="guide"></div><div id="notify"></div>
  <div id="pause" hidden><canvas id="big" width="1000" height="1000"></canvas><div><small>Toronto • ON　 /　 Paused</small><h1>TORONTO DRIVE</h1>
- <div id="jumps"><small>Restart at</small><p><kbd>1</kbd>Queens Quay　<kbd>2</kbd>King Street　<kbd>3</kbd>Distillery</p></div>
+ <div id="jumps"><small>Restart at</small><p><kbd>1</kbd>Queens Quay　<kbd>2</kbd>King Street　<kbd>3</kbd>Distillery</p><p><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd>Roadside views · W to drive</p></div>
  <p><kbd>W A S D</kbd>Drive or walk</p><p><kbd>Shift</kbd>Boost or sprint</p><p><kbd>Space</kbd>Handbrake</p><p><kbd>F</kbd>Enter or leave coupe</p><p><kbd>Drag</kbd>Look around</p><p><kbd>C</kbd>Camera 　<kbd>Q</kbd>Rear view</p><p><kbd>R</kbd>Recover</p><p><kbd>G</kbd>Free roam / contract</p><p><kbd>P</kbd>Respray ($500)</p><p><kbd>H</kbd>HUD　<kbd>N</kbd>Sound</p>
  <strong>Esc　 Resume</strong></div></div>`;
   let audio = sound();

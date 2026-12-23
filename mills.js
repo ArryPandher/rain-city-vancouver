@@ -1,3 +1,4 @@
+import { brick as wall, rooms } from "./materials.js";
 import * as T from "three";
 import {
   shade,
@@ -18,32 +19,6 @@ const iron = 0x241f23,
   wood = 0x663c29,
   sand = 0xd2ae89,
   bulb = 0xffdb8e;
-const brick = texture(512, 512, (c) => {
-  c.fillStyle = "#836153";
-  c.fillRect(0, 0, 512, 512);
-  for (let k = 0; k < 32; k++)
-    for (let j = -1; j < 12; j++) {
-      const x = ((j + (k % 2) * 0.5) * 512) / 12,
-        y = k * 16;
-      c.fillStyle = `hsl(${7 + rand() * 13} 45% ${26 + rand() * 17}%)`;
-      c.fillRect(x, y, 41.7, 14.9);
-      c.fillStyle = "#33170759";
-      c.fillRect(x, y, 41, 2);
-    }
-  for (let i = 0; i < 32000; i++) {
-    c.fillStyle = i % 2 ? "#210d0033" : "#ffdfcc20";
-    c.fillRect(rand() * 512, rand() * 512, 2, 2);
-  }
-});
-brick.wrapS = brick.wrapT = T.RepeatWrapping;
-const wall = new T.MeshLambertMaterial({ map: brick });
-wall.onBeforeCompile = (s) =>
-  (s.vertexShader = s.vertexShader.replace(
-    "#include <uv_vertex>",
-    `#include <uv_vertex>
-vec3 scale=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-vMapUv=uv*vec2(dot(abs(normal.zx),scale.xz),scale.y)/3.9;`,
-  ));
 const windows = Array.from({ length: 6 }, (_, i) => {
   const map = texture(192, 320, (c) => {
     c.fillStyle = "#211b1b";
@@ -90,6 +65,56 @@ function bay(x, z, a, y) {
     1,
     [0, a, 0],
   );
+  if (y < 4) {
+    add(
+      plane,
+      rooms[Math.abs(Math.round(z / 4.38)) % 2],
+      0xffd69e,
+      x + u * 0.084,
+      y - 0.12,
+      z + v * 0.084,
+      1.64,
+      2.42,
+      1,
+      [0, a, 0],
+    );
+    for (let j = -2; j <= 2; j++) {
+      box(
+        iron,
+        x + j * 0.41 * v + u * 0.11,
+        y - 0.12,
+        z - j * 0.41 * u + v * 0.11,
+        j === 0 ? 0.074 : 0.042,
+        2.48,
+        0.064,
+        matte,
+        [0, a, 0],
+      );
+      box(
+        iron,
+        x + u * 0.11,
+        y - 0.12 + j * 0.593,
+        z + v * 0.11,
+        1.66,
+        0.048,
+        0.071,
+        matte,
+        [0, a, 0],
+      );
+    }
+  }
+  for (let j of [-1, 1])
+    box(
+      0x683c2d,
+      x + j * 0.97 * v,
+      y - 0.05,
+      z - j * 0.97 * u,
+      0.116,
+      2.77,
+      0.39,
+      matte,
+      [0, a, 0],
+    );
   box(sand, x, y - 1.44, z, 2.18, 0.17, 0.55, matte, [0, a, 0]);
   for (let j = -3; j <= 3; j++) {
     const offset = j * 0.307;
@@ -109,7 +134,7 @@ function bay(x, z, a, y) {
 export function distillery(x, z) {
   const side = x < 400 ? 1 : -1,
     X = x + 35 * side;
-  box(0xa89681, x, 0.055, z, 81, 0.12, 81, sidewalk);
+  box(0xc9af97, x, 0.055, z, 81, 0.12, 81, sidewalk);
   for (let k = -1; k <= 1; k++) {
     let Z = z + k * 23,
       H = k === 0 ? 16 : (x === 350) === (k === 1) ? 12 : 8;
@@ -143,6 +168,29 @@ export function distillery(x, z) {
     box(wood, X + 0.21 * side, 1.8, Z, 0.22, 3.6, 3.4);
     for (let s of [-1, 1])
       box(iron, X + 0.35 * side, 1.85, Z + 0.79 * s, 0.1, 3.35, 1.43);
+    for (let j of [-1, 1]) {
+      add(
+        plane,
+        rooms[0],
+        0xffd8af,
+        X + side * 0.414,
+        2.26,
+        Z + j * 0.79,
+        1.15,
+        2.04,
+        1,
+        [0, (side * pi) / 2, 0],
+      );
+      for (let h of [1.26, 2.26, 3.26])
+        box(iron, X + side * 0.44, h, Z + j * 0.79, 0.08, 0.05, 1.24);
+      box(iron, X + side * 0.44, 2.26, Z + j * 0.79, 0.08, 2.1, 0.056);
+      beam(
+        0xe5bd84,
+        [X + side * 0.52, 1.06, Z + j * 0.25],
+        [X + side * 0.52, 1.68, Z + j * 0.25],
+        0.046,
+      );
+    }
     const names = [
       "COOPERAGE",
       "MILL  No. 3",
@@ -162,6 +210,12 @@ export function distillery(x, z) {
       "#ffdeb1",
       (side * pi) / 2,
     );
+    for (let edge of [-10.72, 10.72]) {
+      const p = X + 0.38 * side;
+      beam(iron, [p, 0.24, Z + edge], [p, H, Z + edge], 0.132);
+      for (let y = 1; y < H; y += 2.8)
+        box(0x615444, p, y, Z + edge, 0.19, 0.093, 0.19);
+    }
     for (let a of [-7, 7]) {
       let q = X + side * 2;
       shade(q, Z + a + 1, 3, 7);
@@ -172,11 +226,27 @@ export function distillery(x, z) {
           beam(iron, [q, y, t], [q, y + 0.06, t], 0.88);
       }
       beam(iron, [X, 3.7, Z + a], [X + side * 1.16, 3.7, Z + a], 0.072);
-      sphere(bulb, X + side * 1.1, 3.54, Z + a, 0.36, 0.32, 0.36, lit);
+      beam(
+        iron,
+        [X + side * 1.12, 3.41, Z + a],
+        [X + side * 1.12, 3.71, Z + a],
+        0.077,
+      );
+      beam(
+        iron,
+        [X + side * 1.12, 3.35, Z + a],
+        [X + side * 1.12, 3.43, Z + a],
+        0.66,
+      );
+      sphere(bulb, X + side * 1.12, 3.27, Z + a, 0.31, 0.24, 0.31, lit);
     }
   }
 }
 export function millLane(scene) {
+  for (let Z of [-27, -50, -73, -127, -150, -173]) {
+    for (let x of [386.12, 413.88])
+      for (let dz of [-7, 7]) flare(scene, x, 3.24, Z + dz, 1.8, 0xff9a42);
+  }
   for (let z of [-35, -179]) {
     for (let x of [390, 410]) {
       for (let s of [-0.39, 0.39]) box(iron, x + s, 4.5, z, 0.26, 9, 0.56);

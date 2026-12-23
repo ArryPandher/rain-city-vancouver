@@ -7,6 +7,9 @@ Original game code and procedural world for this prototype. The following licens
 * Asphalt 02, Belfast Sunset PureSky and Tree Small 02 — Poly Haven, CC0 https://polyhaven.com/ . Includes the Rain City colour and alpha atlas derived from Tree Small 02.
 * Barlow and Barlow Condensed by Jeremy Tribby (SIL OFL 1.1). Three.js (MIT), including GLTFLoader, Reflector and the meshoptimizer decoder by Arseny Kapoulkine (MIT).
 
+* Concrete Pavement, Brick Wall 001 and Cobblestone Floor 05 are CC0 material scans from Poly Haven. Comfy Café and Decor Shop are CC0 panoramas by Sergej Majboroda via Poly Haven. The game projects them into fictional window bays. Sources https://polyhaven.com/a/concrete_pavement, https://polyhaven.com/a/brick_wall_001, https://polyhaven.com/a/cobblestone_floor_05, https://polyhaven.com/a/comfy_cafe and https://polyhaven.com/a/decor_shop.
+* Facade006 by ambientCG, CC0, https://ambientcg.com/view?id=Facade006. The Rain City conversion includes a derived emission mask.
+
 The MIT License
 
 Copyright (C) 2016-2024, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)

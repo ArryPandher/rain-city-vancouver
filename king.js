@@ -108,6 +108,8 @@ export function kingLights(x, z) {
     box(metal, q + k, 1.38, Z + 2 * s, 0.09, 2.74, 0.09);
   box(0x597078, q, 1.41, Z + 2 * s, 6, 2.56, 0.06, glass);
   box(red, q, 2.5, Z + s * 0.32, 6.3, 0.22, 0.14);
+  for (let u of [-1, 1])
+    box(metal, q + 1.62 * u, 0.29, Z + s * 1.5, 0.13, 0.53, 0.57);
   box(0x69514b, q, 0.51, Z + s * 1.5, 4, 0.16, 0.7);
   sign(
     "504    KING",
@@ -148,7 +150,7 @@ const passengerWindows = Array.from({ length: 5 }, (_, i) => {
     c.fillStyle = "#ffbe576b";
     c.fillRect(19, 12, 4, 168);
   });
-  return new T.MeshBasicMaterial({ map });
+  return new T.MeshBasicMaterial({ map, color: 0xccc4bf });
 });
 function tram() {
   const group = new T.Group();
@@ -194,6 +196,23 @@ function tram() {
     }
   }
   for (let s of [-1, 1]) {
+    for (let j = 0; j < 3; j++)
+      box(night, s * 13.342, 0.6 + j * 0.054, 0, 0.036, 0.031, 1.58);
+    for (let side of [-1, 1]) {
+      beam(
+        night,
+        [s * 13.41, 1.49, 0.12 * side],
+        [s * 13.29, 2.33, side * 0.78],
+        0.029,
+      );
+      beam(
+        metal,
+        [s * 13.29, 2.51, side * 1.05],
+        [s * 13.29, 2.37, side * 1.36],
+        0.051,
+      );
+      box(night, s * 13.29, 2.21, side * 1.36, 0.16, 0.36, 0.13);
+    }
     box(night, s * 13.31, 0.77, 0, 0.13, 0.24, 1.29);
     box(cream, s * 13.33, 1.25, 0, 0.07, 0.085, 1.88);
     curved(red, s * 12.86, 0.98, 0, 0.95, 1.24, 2.53, 0.32);
@@ -234,7 +253,7 @@ function tram() {
         s * 13.42,
         1,
         0.88 * t,
-        s > 0 ? 1.7 : 0.75,
+        s > 0 ? 1.05 : 0.75,
         s > 0 ? 0xffd392 : 0xff1911,
       );
     }
