@@ -106,6 +106,12 @@ export function gatheringPlaces() {
     [380, -553.2, 380.9, -552.4],
     [407, -542.4, 408.25, -542.7],
     [463, -518.9, 464.15, -518.8],
+    [355, -564.7, 356.1, -564.8],
+    [361, -560.5, 361.9, -561.2],
+    [800.3, -155.92, 799.5, -156.65],
+    [792.6, -143.27, 791.5, -143.47],
+    [821.7, -147.9, 822.9, -148.3],
+    [344, -550.51, 343, -551.1],
   ];
   return groups.flatMap(([x, z, X, Z], j) =>
     [
@@ -125,17 +131,55 @@ export function gatheringPlaces() {
         y: -0.008,
         phase,
         offset: id,
+        talking: j >= 2 && id !== 11,
+        photo: id === 2 || id === 11,
         anim: 3 + (id % 3),
         rate: 0.81 + ((id * 7) % 13) * 0.021,
         locate(t) {
           const target =
-            j < 2 ? Math.atan2(806.5 - x, z + 153.1) : facing + 0.35;
+            id === 11
+              ? -0.88
+              : j < 2
+                ? Math.atan2(806.5 - x, z + 153.1)
+                : facing + 0.35;
           const angle = target - facing;
           this.a =
-            facing +
-            Math.atan2(Math.sin(angle), Math.cos(angle)) *
+            (this.photo ? target : facing) +
+            (this.photo ? 0 : Math.atan2(Math.sin(angle), Math.cos(angle))) *
               (0.5 + 0.5 * Math.tanh(3 * Math.sin(0.62 * t + phase))) +
             0.045 * Math.sin(t + phase);
+        },
+      };
+    }),
+  );
+}
+
+// The bridge footpaths aren't present in the downtown sidewalk extract.
+export function bridgeWalkers(line) {
+  return [-1, 1].flatMap((side) =>
+    Array.from({ length: 17 }, (_, i) => {
+      const speed = i % 4 === 0 ? 2.95 : 1.32;
+      const phase = (i + (side === 1 ? 0.36 : 0.8)) / 17;
+      const dir = i % 2 ? 1 : -1;
+      const d = side * 7.04 - dir * 0.35;
+      return {
+        minX: Math.min(line.x, line.x + line.u * line.len) - 10,
+        maxX: Math.max(line.x, line.x + line.u * line.len) + 10,
+        minZ: Math.min(line.z, line.z + line.v * line.len) - 10,
+        maxZ: Math.max(line.z, line.z + line.v * line.len) + 10,
+        phase: phase * 7,
+        offset: i,
+        y: 0.096,
+        anim: speed > 2 ? 2 : 1,
+        rate: speed / (speed > 2 ? 3.3 : 1.34),
+        locate(t) {
+          const pos =
+            (line.len * (2 + phase) + ((speed * t * dir) % (line.len * 2))) %
+            (2 * line.len);
+          const along = Math.min(pos, 2 * line.len - pos);
+          this.x = line.x + along * line.u - line.v * d;
+          this.z = line.z + along * line.v + line.u * d;
+          this.a = line.a + ((pos > line.len ? -dir : dir) < 0 ? Math.PI : 0);
         },
       };
     }),

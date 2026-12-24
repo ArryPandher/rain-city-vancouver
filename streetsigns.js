@@ -1,5 +1,5 @@
 import * as T from "three";
-import { texture, box, add, matte, sphere } from "./geometry.js";
+import { beam, texture, box, add, matte, sphere } from "./geometry.js";
 export function streetSigns(net) {
   const lights = [0, 1].map(() =>
     [0, 1, 2].map(() => new T.MeshBasicMaterial()),
@@ -67,6 +67,42 @@ export function streetSigns(net) {
         [0, a, 0],
       );
       if (cross.phase !== null) {
+        if (l.name === "Canada Place" || cross.name === "Canada Place") {
+          const reach = l.w + 0.54;
+          const hx = X - dz * reach,
+            hz = Z + dx * reach;
+          beam(0x343c42, [X, 0, Z], [X, 6.84, Z], 0.176);
+          beam(0x343c42, [X, 6.75, Z], [hx, 6.75, hz], 0.12);
+          beam(
+            0x343c42,
+            [X, 5.75, Z],
+            [X - dz * 2.2, 6.75, Z + dx * 2.2],
+            0.093,
+          );
+          box(0xe8ae40, hx, 6, hz, 0.57, 1.43, 0.25, matte, [0, a, 0]);
+          box(
+            0x212429,
+            hx + dx * 0.14,
+            6,
+            hz + dz * 0.14,
+            0.5,
+            1.35,
+            0.09,
+            matte,
+            [0, a, 0],
+          );
+          for (let i = -1; i <= 1; i++)
+            sphere(
+              0xffffff,
+              hx + dx * 0.21,
+              6 + i * 0.422,
+              hz + dz * 0.21,
+              0.337,
+              0.337,
+              0.337,
+              lights[cross.phase][i + 1],
+            );
+        }
         box(0x475256, X, 3.03, Z, 0.15, 0.12, 0.15, matte);
         box(0xe4a632, X, 2.54, Z, 0.33, 0.82, 0.25, matte, [0, a, 0]);
         for (let i = -1; i <= 1; i++)

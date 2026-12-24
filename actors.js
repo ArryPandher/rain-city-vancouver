@@ -1,3 +1,4 @@
+import { gestures, outerwear } from "./streetlife.js";
 import { grade, slope } from "./grades.js";
 import { wardrobe, promenade } from "./promenade.js";
 import { vehicle } from "./fleet.js";
@@ -199,7 +200,7 @@ function carModel(model) {
     },
   };
 }
-function human(source, color, index) {
+function human(source, color, index, mapped = false) {
   let root = clone(source.scene),
     mixer = new T.AnimationMixer(root),
     state;
@@ -217,6 +218,7 @@ function human(source, color, index) {
     opaque = [];
   if (index !== undefined) {
     wardrobe(root, index);
+    if (mapped) outerwear(root, index);
     root.traverse((m) => {
       if (!m.isMesh) return;
       if (
@@ -233,6 +235,7 @@ function human(source, color, index) {
   group.children.at(-1).material.opacity = 0.48;
   let clips = source.animations.slice(0, 6).map((c) => mixer.clipAction(c));
   let lastWalker;
+  const pose = mapped ? gestures(root, index) : null;
   return {
     group,
     update(o, dt, anim, filming = false) {
@@ -268,6 +271,7 @@ function human(source, color, index) {
       }
       clips[anim].timeScale = o.rate || 1;
       mixer.update(dt);
+      pose?.(o, mixer.time);
     },
   };
 }
@@ -346,6 +350,7 @@ export function actors(scene, s, model, male, female) {
         0x853441, 0x394252, 0x7397a4, 0x20282f,
       ][i % 11],
       i,
+      !!s.network,
     );
     scene.add(npc.group);
     return npc;

@@ -1,5 +1,5 @@
 import flow from "./traffic.json" with { type: "json" };
-import { sidewalkCrowd, gatheringPlaces } from "./walkways.js";
+import { sidewalkCrowd, gatheringPlaces, bridgeWalkers } from "./walkways.js";
 import data from "./vancouver.json" with { type: "json" };
 export { data };
 export function network() {
@@ -207,7 +207,10 @@ export function network() {
   const lanes = segments.filter((l) => l.len > 40);
   function populate(s) {
     s.traffic = [];
-    const walkers = sidewalkCrowd(data.sidewalks).concat(gatheringPlaces());
+    const walkers = sidewalkCrowd(data.sidewalks).concat(
+      gatheringPlaces(),
+      bridgeWalkers(segments.find((l) => l.name === "Lions Gate Bridge")),
+    );
     for (const [i, l] of lanes.entries()) {
       const span = l.len - 22;
       const count = Math.ceil(

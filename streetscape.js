@@ -1,3 +1,4 @@
+import { sash, baskets, corner, westEntry, patio } from "./frontage.js";
 import { flagMaterial } from "./breeze.js";
 import {
   tenant,
@@ -27,7 +28,7 @@ function frontage(used, net, x, z, X, Z, h, kind, base) {
   const harbour =
     kind && kind !== "Water St. Café" && kind !== "Leckie Building";
   if (!harbour && (!l || l.d > l.w + 12 || l.d < l.w)) return;
-  if (harbour && len < 5) return;
+
   const u = dx / len,
     v = dz / len;
   const dir = harbour ? 1 : (l.x - mx) * -v + (l.z - mz) * u > 0 ? 1 : -1;
@@ -47,7 +48,15 @@ function frontage(used, net, x, z, X, Z, h, kind, base) {
     l.name === "Water Street" ||
     kind === "Leckie Building" ||
     kind === "Water St. Café";
-  if (heritage) {
+  if (heritage && mx > 740 && mx < 884 && Math.abs(mz + 150) < 42) {
+    sash(
+      panel,
+      len,
+      h,
+      (Math.abs(mx - 801) < 13 && mz < -151) || kind === "Water St. Café",
+      mx,
+    );
+  } else if (heritage) {
     const bays = Math.max(1, Math.round(len / 3.55));
     const trim = kind === "Leckie Building" ? 0x906755 : 0xbf9b7c;
     for (let k = 0; k <= bays; k++)
@@ -74,9 +83,11 @@ function frontage(used, net, x, z, X, Z, h, kind, base) {
     const offset = -len / 2 + (i + 0.5) * w,
       id = Math.floor(rand() * 12);
     let name =
-      kind === "Water St. Café" && mx > 793 && mz < -135
+      kind === "Water St. Café" &&
+      ((mx > 793 && mz < -135) || (mx > 796 && mz > -135))
         ? "Water St. Café"
         : tenant(mx + u * offset, mz + v * offset);
+    if (mx > 824 && mx < 835 && mz < -149 && mz > -163) name = "Lee’s Donuts";
     if (name) {
       const key = name + ":" + Math.round(Math.atan2(u, v) * 2);
       if (used.has(key)) name = null;
@@ -130,13 +141,16 @@ function frontage(used, net, x, z, X, Z, h, kind, base) {
       );
     if (
       restaurant ||
+      (mx > 790 && mx < 818 && mz < -151) ||
       id % 3 === 1 ||
       (l.name === "Water Street" && id % 2 === 0)
     ) {
       const paint =
         kind === "Water St. Café"
-          ? 0x171c20
-          : [0x213d37, 0x762e2a, 0x253246, 0x3b3034][id % 4];
+          ? 0x162937
+          : mx > 790 && mx < 818 && mz < -151
+            ? 0x19344a
+            : [0x213d37, 0x762e2a, 0x253246, 0x3b3034][id % 4];
       for (let j = 0; j < 12; j++)
         panel(
           paint,
@@ -321,6 +335,61 @@ export function streetscape(scene, net) {
   steel.position.set(span.x, 0, span.z);
   liftSteel(steel);
   const paving = pavement();
+  for (const side of [-1, 1]) {
+    paving.paint(
+      span,
+      0xb4afa5,
+      side * 7.45,
+      span.len / 2,
+      0.09,
+      2.92,
+      0.012,
+      span.len,
+      stone,
+    );
+    for (let t = 1; t < span.len; t += 2) {
+      const x = span.x + t * span.u - side * 6.08 * span.v,
+        z = span.z + t * span.v + side * 6.08 * span.u;
+      const q = new T.Quaternion().setFromEuler(
+        new T.Euler(
+          Math.atan((deck(t + 1) - deck(t - 1)) / 2),
+          -span.a,
+          0,
+          "YXZ",
+        ),
+      );
+      box(0x919490, x, deck(t) + 0.135, z, 0.33, 0.27, 2.04, matte, q);
+      box(0x38564c, x, deck(t) + 0.52, z, 0.068, 0.64, 0.068);
+      for (let h of [0.48, 0.82])
+        box(0x44665d, x, deck(t) + h, z, 0.085, 0.073, 2.04, matte, q);
+    }
+    const x = span.x - side * 9.5 * span.v,
+      z = span.z + side * 9.5 * span.u;
+    for (let i = 0; i < 4; i++)
+      box(
+        0xaba59a,
+        x,
+        deck(0) + 1.1 + i * 2.2,
+        z,
+        3.4 - 0.18 * i,
+        2.21,
+        4.4 - 0.2 * i,
+        stone,
+        [0, -span.a, 0],
+      );
+    for (let j = -2; j <= 2; j++)
+      box(
+        0xbbb6a9,
+        x + j * 0.5 * span.v,
+        deck(0) + 5,
+        z - j * 0.5 * span.u,
+        0.23,
+        8,
+        4.22,
+        stone,
+        [0, -span.a, 0],
+      );
+  }
   for (let t = 2; t < span.len; t += 4) {
     for (const side of [-1, 1]) {
       const x = span.x + t * span.u - side * 8.95 * span.v,
@@ -422,12 +491,15 @@ export function streetscape(scene, net) {
           strip(0x716961, side * (w + 1.6), t, -0.009, 2.9, 0.008, 0.026);
       }
       if (isBridge)
-        strip(0xf4c46c, side * 1.85, middle, 0.011, 0.11, 0.018, run);
+        for (let t = from + 2; t < to - 2; t += 7)
+          for (const gap of [-0.12, 0.12])
+            strip(0xf4c46c, side * 1.85 + gap, t, 0.011, 0.11, 0.018, 3.9);
       if (l.name === "Water Street") {
         for (let t = from + 6; t < to - 2; t += 22) {
           const d = side * (w + 0.55),
             X = x + u * t - v * d,
             Z = z + v * t + u * d;
+          if (X > 650 && X < 990) baskets(X, Z);
           strip(0x162828, d, t, 1.86, 0.105, 3.8, 0.105);
           strip(0x182524, d, t, 0.41, 0.24, 0.82, 0.24);
           for (let j = 0; j < 5; j++) {
@@ -531,6 +603,20 @@ export function streetscape(scene, net) {
     scene.add(flag);
     box(0xd1d7d8, x, 5, z, 0.104, 10, 0.104);
   }
+  corner();
+  patio();
+  westEntry();
+  for (const [x, z] of [
+    [794, -146.3],
+    [786, -158.9],
+    [777, -151.6],
+    [799, -154.5],
+    [828, -146.7],
+    [311, -565],
+    [304, -573],
+    [340, -554],
+  ])
+    tree(x, z, 8.3 + rand() * 2.4);
   paving.flush(scene);
   streetSigns(net);
   flush(detail);

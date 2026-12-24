@@ -1,3 +1,4 @@
+import { stone, curtain } from "./surfaces.js";
 import * as T from "three";
 import { texture, lit } from "./geometry.js";
 // Selected street-level business points from the local OSM extract.
@@ -88,6 +89,7 @@ export function tenant(x, z) {
   return result;
 }
 export function buildingKind(x, z) {
+  if (x === 212.5 && z === -600.1) return "Fairmont Pacific Rim";
   if (Math.abs(x - 325.5) < 0.1 && Math.abs(z + 581.6) < 0.1)
     return "Vancouver Convention Centre";
   if (Math.abs(x - 563.5) < 0.1 && Math.abs(z + 555.1) < 0.1)
@@ -110,6 +112,28 @@ const glazing = new T.MeshStandardMaterial({
   envMapIntensity: 1.35,
 });
 export function waterfrontFace(kind, h, len, panel) {
+  if (kind === "Fairmont Pacific Rim") {
+    panel(0x94b5c9, h / 2, 0.14, len, h, 0.21, 0, curtain);
+    panel(0x445659, 9, 0.43, len, 18, 0.48, 0, stone);
+    for (let i = 0; i < Math.ceil(len / 0.58); i++)
+      panel(0x76827e, 10.8, 0.7, 0.165, 13.4, 0.23, i * 0.58 - len / 2);
+    for (let y = 4.7; y < 18; y += 3.2) {
+      panel(0x344450, y, 0.85, len, 1.85, 0.09, 0, glazing);
+      panel(0xadbabc, y - 1, 0.88, len, 0.18, 0.42);
+    }
+    for (let y = 18; y < h; y += 3.18) {
+      panel(0x9eafb0, y, 0.38, len, 0.24, 0.53);
+      if (y > 67)
+        for (const s of [-1, 1])
+          panel(0x9eafb0, y, 0.88, len * 0.23, 0.24, 1.86, s * len * 0.38);
+    }
+    for (let i = 0; i < len; i += 2.65)
+      panel(0x80939a, (h + 18) / 2, 0.31, 0.115, h - 18, 0.24, i - len / 2);
+    panel(0x233439, 2, 0.79, len, 4, 0.3, 0, glazing);
+    panel(0x363d40, 4, 1.88, len, 0.36, 3.8);
+    panel(0xffffff, 4.11, 3.82, 13, 0.88, 1, 0, lettering(kind), glass);
+    return;
+  }
   const convention = kind === "Vancouver Convention Centre";
   const n = Math.max(1, Math.round(len / 2.15));
   const top = convention ? 13.1 : Math.min(h, 8.3);
@@ -119,7 +143,25 @@ export function waterfrontFace(kind, h, len, panel) {
   for (let y = 0.28; y < top; y += 2.25)
     panel(0x94a3a1, y, 0.23, len, 0.09, 0.14);
   panel(0x4e6666, top, 0.25, len, 0.34, 1.1);
+  if (!convention && h > 12) {
+    for (let y = 9; y < h; y += 3.3) panel(0x9baeb8, y, 0.19, len, 0.29, 0.45);
+    for (let j = 0; j <= n; j += 2)
+      panel(
+        0xc8c4b9,
+        (8 + h) / 2,
+        0.17,
+        0.28,
+        h - 8,
+        0.49,
+        len * (j / n - 0.5),
+      );
+  }
   if (convention) {
+    for (let j = 0; j < n; j += 3) {
+      const t = len * ((j + 0.5) / n - 0.5);
+      panel(0xc9d1d0, 6.55, 0.36, 0.32, 13.1, 0.51, t);
+      panel(0x748888, 10.3, 0.51, 0.42, 0.29, 1.32, t);
+    }
     panel(0x34462b, top + 0.3, 0.38, len, 0.46, 1.32);
     for (let j = 0; j < n; j++)
       panel(
