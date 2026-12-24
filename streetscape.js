@@ -1,3 +1,4 @@
+import survey from "./survey.json" with { type: "json" };
 import { sash, baskets, corner, westEntry, patio } from "./frontage.js";
 import { flagMaterial } from "./breeze.js";
 import {
@@ -13,7 +14,7 @@ import { data } from "./network.js";
 import { interiors } from "./gastown.js";
 import { box, add, matte, lit, rand, flush, sphere } from "./geometry.js";
 import { streetSigns } from "./streetsigns.js";
-import { bridge, tree } from "./city.js";
+import { bridge, tree, canopyStand } from "./city.js";
 import { surface, stone } from "./surfaces.js";
 
 const glass = new T.PlaneGeometry();
@@ -201,7 +202,11 @@ function buildings(scene, net) {
       }),
   );
   materials.push(
-    new T.MeshLambertMaterial({ color: 0x645c55, side: T.DoubleSide }),
+    new T.MeshLambertMaterial({
+      color: 0x98948d,
+      map: surface("granite"),
+      side: T.DoubleSide,
+    }),
   );
   const cells = new Map();
   const tint = new T.Color();
@@ -211,11 +216,12 @@ function buildings(scene, net) {
     const b = cells.get(id);
     b.color.push(tint.r, tint.g, tint.b);
     b.pos.push(x, (y < 0 ? grade(x, z) : base) + y, z);
-    b.uv.push(u, v);
+    b.uv.push(...(m === 4 ? [x / 8, z / 8] : [u, v]));
   }
   const used = new Set();
   let cell, base;
-  for (const [h, p] of data.buildings) {
+  for (const [id, [fallback, p]] of data.buildings.entries()) {
+    const [h, levels] = survey.roofs[id] ?? [fallback, []];
     const ring = [],
       kind = buildingKind(p[0], p[1]);
     base = 0;
@@ -225,7 +231,7 @@ function buildings(scene, net) {
     const type =
       kind && kind !== "Water St. Café" && kind !== "Leckie Building"
         ? 0
-        : h > 24
+        : h > 24 || levels.length > 0
           ? 0
           : p[0] > 620 && p[1] < 220
             ? 1 + Math.floor(rand() * 2)
@@ -239,36 +245,88 @@ function buildings(scene, net) {
         Math.floor(rand() * 5)
       ],
     );
-    for (let i = 0; i < p.length; i += 2) {
-      const x = p[i],
-        z = p[i + 1],
-        X = p[(i + 2) % p.length],
-        Z = p[(i + 3) % p.length];
-      ring.push(new T.Vector2(x, z));
-      const len = Math.hypot(X - x, Z - z);
-      function wall(m, low, high, w, ht) {
-        const u = len / w,
-          v = (high - low) / ht;
-        vertex(m, x, low, z, 0, 0);
-        vertex(m, X, low, Z, u, 0);
-        vertex(m, X, high, Z, u, v);
-        vertex(m, x, low, z, 0, 0);
-        vertex(m, X, high, Z, u, v);
-        vertex(m, x, high, z, 0, v);
+    // Each upper contour is a set-back wall with a separate level roof.
+    for (const [bottom, top, outline] of [[0, h, p], ...levels]) {
+      const p = outline;
+      ring.length = 0;
+      for (let i = 0; i < p.length; i += 2) {
+        const x = p[i],
+          z = p[i + 1],
+          X = p[(i + 2) % p.length],
+          Z = p[(i + 3) % p.length];
+        ring.push(new T.Vector2(x, z));
+        const len = Math.hypot(X - x, Z - z);
+        function wall(m, low, high, w, ht) {
+          const u = len / w,
+            v = (high - low) / ht;
+          vertex(m, x, low, z, 0, 0);
+          vertex(m, X, low, Z, u, 0);
+          vertex(m, X, high, Z, u, v);
+          vertex(m, x, low, z, 0, 0);
+          vertex(m, X, high, Z, u, v);
+          vertex(m, x, high, z, 0, v);
+        }
+        if (!bottom) {
+          wall(3, -3, 3.65, 3, 3.87);
+          if (x > 160 && x < 1170 && z < 0 && z > -760)
+            frontage(used, net, x, z, X, Z, h, kind, base);
+        }
+        wall(
+          type,
+          bottom || 3.65,
+          top,
+          type ? len / Math.max(1, Math.round(len / 16)) : 22,
+          type ? 13.36 : 25.6,
+        );
+        // Cast parapets on terraces. Vertical fins follow the scanned edge.
+        if (levels.length && len > 1.4) {
+          const angle = [0, Math.atan2(z - Z, X - x), 0];
+          const midX = (X + x) / 2,
+            midZ = (Z + z) / 2;
+          box(
+            0x9da39e,
+            midX,
+            base + top + 0.16,
+            midZ,
+            len,
+            0.34,
+            0.33,
+            matte,
+            angle,
+          );
+          if (bottom && top - bottom > 14 && len > 5) {
+            const n = Math.ceil(len / 3.6);
+            for (let j = 0; j < n; j++)
+              box(
+                0x94a2a7,
+                x + ((X - x) * j) / n,
+                base + (bottom + top) / 2,
+                z + ((Z - z) * j) / n,
+                0.13,
+                top - bottom,
+                0.39,
+                matte,
+                angle,
+              );
+            const step = kind === "Fairmont Pacific Rim" ? 3.22 : 3.49;
+            for (let y = bottom + step; y < top - 0.45; y += step)
+              box(
+                0xa2afb3,
+                midX,
+                base + y,
+                midZ,
+                len,
+                0.16,
+                kind === "Fairmont Pacific Rim" && y > 66 ? 1.15 : 0.32,
+                matte,
+                angle,
+              );
+          }
+        }
       }
-      wall(3, -3, 3.65, 3, 3.87);
-      if (x > 160 && x < 1170 && z < 0 && z > -760)
-        frontage(used, net, x, z, X, Z, h, kind, base);
-      wall(
-        type,
-        3.65,
-        h,
-        type ? len / Math.max(1, Math.round(len / 16)) : 22,
-        type ? 13.36 : 25.6,
-      );
+      for (const f of T.ShapeUtils.triangulateShape(ring, []))
+        for (const j of f) vertex(4, ring[j].x, top, ring[j].y, 0, 0);
     }
-    for (const f of T.ShapeUtils.triangulateShape(ring, []))
-      for (const j of f) vertex(4, ring[j].x, h, ring[j].y, 0, 0);
   }
   for (const { m, pos, uv, color } of cells.values()) {
     const g = new T.BufferGeometry();
@@ -322,6 +380,7 @@ export function streetscape(scene, net) {
   const shops = new T.Group();
   flush(shops);
   scene.add(shops);
+  canopyStand(scene, survey.crowns, grade);
   const north = new T.Mesh(new T.PlaneGeometry(7000, 1173), water.material);
   north.rotation.x = -Math.PI / 2;
   north.position.set(0, -0.23, -3924);

@@ -44,6 +44,10 @@ try {
     await p.waitForSelector("#hud", { state: "hidden" });
     await p.waitForTimeout(750);
     await p.screenshot({ path: "views/hood" + name + ".jpg", quality: 95 });
+    await p.keyboard.press("v");
+    await p.waitForTimeout(900);
+    await p.screenshot({ path: "views/survey" + name + ".jpg", quality: 95 });
+    await p.keyboard.press("v");
     await p.keyboard.press("h");
     await p.keyboard.press("c");
     await p.waitForSelector("#hud", { state: "visible" });

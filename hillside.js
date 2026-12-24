@@ -38,9 +38,16 @@ export function relief(land) {
   const g = land.geometry,
     p = g.attributes.position,
     mask = atob(grid.ocean);
+  const colors = new Float32Array(p.count * 3).fill(1);
+  land.material.vertexColors = true;
+  g.setAttribute("color", new T.BufferAttribute(colors, 3));
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       z = -p.getY(i);
+    if (z < -1510 && x < -660 && x > -2490) {
+      const s = 0.78 + 0.22 * Math.sin(x * 42 + z * 17);
+      colors.set([0.14 * s, 0.37 * s, 0.18 * s], i * 3);
+    }
     p.setZ(
       i,
       mask.charCodeAt(i >> 3) & (128 >> (i % 8)) || z < -3420

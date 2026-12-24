@@ -136,7 +136,7 @@ export function waterfrontFace(kind, h, len, panel) {
   }
   const convention = kind === "Vancouver Convention Centre";
   const n = Math.max(1, Math.round(len / 2.15));
-  const top = convention ? 13.1 : Math.min(h, 8.3);
+  const top = convention ? h : Math.min(h, 8.3);
   panel(0xc8d8d4, top / 2, 0.11, len, top, 0.13, 0, glazing);
   for (let j = 0; j <= n; j++)
     panel(0x9eaea9, top / 2, 0.23, 0.095, top, 0.18, len * (j / n - 0.5));
@@ -159,7 +159,7 @@ export function waterfrontFace(kind, h, len, panel) {
   if (convention) {
     for (let j = 0; j < n; j += 3) {
       const t = len * ((j + 0.5) / n - 0.5);
-      panel(0xc9d1d0, 6.55, 0.36, 0.32, 13.1, 0.51, t);
+      panel(0xc9d1d0, top / 2, 0.36, 0.32, top, 0.51, t);
       panel(0x748888, 10.3, 0.51, 0.42, 0.29, 1.32, t);
     }
     panel(0x34462b, top + 0.3, 0.38, len, 0.46, 1.32);

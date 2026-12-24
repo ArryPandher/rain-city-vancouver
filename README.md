@@ -97,3 +97,11 @@ These routes are staged for the eight-second shots. Vehicles follow lanes and pe
 ### Street-level reference pass
 
 The mapped Water and Cambie corner, Burrard entrance and bridge approach use custom geometry interpreted from street photographs. Reference views include [Gastown](https://www.vancouverplanner.com/gastown-vancouver/), [Water Street patio](https://commons.wikimedia.org/wiki/File:Sidewalk_cafe,_Gastown_Vancouver_(7802533012).jpg), [convention centre entrance](https://spie.org/conferences-and-exhibitions/medical-imaging/attend/hotel-and-travel), [Coal Harbour](https://www.destinationvancouver.com/neighbourhoods/coal-harbour), [Fairmont Pacific Rim](https://www.premiseproperties.com/featured-properties/fairmont-pacific-rim) and [Stanley Park bridge approach](https://justalittlefurther.com/just-a-little-further/2023/6/5/5v7m4gnmbhf27c5l830ykufa6c6f0c). The photos are references only. The bridge photo looks north, while the car spawns facing south. Google Street View panoramas could not be viewed. Furniture locations, outfits, facade details and pedestrian behavior are estimates.
+
+### Vancouver LiDAR layer
+
+Open Vancouver.html and use **V** to switch between driving and an elevated tracking shot. Drag to orbit, then release to follow. H hides the HUD. The layer is embedded and works offline.
+
+Run `python3 scripts/scan.py` from the project root after rebuilding vancouver.json. Install NumPy, Shapely 2, affine and rasterio first. The script reads only the relevant windows of the Canadian 2016 Lower Mainland 1 m surface and terrain rasters and caches their difference under qa/. Remove the two generated *-canopy.npy caches if changing survey bounds or sources. Rebuild the HTML with `npm run build`.
+
+survey.json indexes the exact building order of vancouver.json. It contains estimated podium and upper roof profiles and samples of the Stanley Park canopy, derived with OpenStreetMap footprints and street masks. A sample represents a patch of foliage. The game retains original heights where scan coverage or confidence is poor. Later construction may differ. Roof materials, façades, tree shapes and pedestrian appearances remain artistic interpretations. See CREDITS.md for licences.

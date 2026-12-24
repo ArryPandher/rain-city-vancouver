@@ -96,7 +96,8 @@ async function boot() {
     offset = 0,
     drag = false,
     last = performance.now(),
-    view = 0;
+    view = 0,
+    aerial = false;
   const bindings = {
     KeyW: "up",
     KeyS: "down",
@@ -149,6 +150,7 @@ async function boot() {
     else go(+b.dataset.index);
   };
   function resetCamera() {
+    aerial = false;
     wasPaused = drag = false;
     yaw = s.foot ? s.person.a : s.car.a;
     pitch = offset = view = 0;
@@ -229,7 +231,9 @@ async function boot() {
     if (e.code === "KeyR") recover(s);
     if (e.code === "KeyG" && !mapped) saved ? resume() : toggle(s);
     if (e.code === "KeyP") respray(s);
+    if (mapped && e.code === "KeyV") aerial = !aerial;
     if (e.code === "KeyC") {
+      aerial = false;
       if (s.foot) s.firstPerson = !s.firstPerson;
       else view = (view + 1) % 3;
       pitch = offset = 0;
@@ -363,6 +367,23 @@ async function boot() {
             : 56 + speed * 0.32 + (s.boosting ? 7 : 0)) -
           camera.fov) *
         Math.min(1, dt * 5);
+      if (aerial) {
+        const bridge = o.z < -2800;
+        const bearing = (bridge ? 1.32 : Math.PI + yaw) + offset;
+        const radius = bridge ? 108 : 31;
+        camera.position.set(
+          o.x + radius * Math.sin(bearing),
+          grade(o.x, o.z) + (bridge ? 57 : 19) + pitch * 12,
+          o.z - radius * Math.cos(bearing),
+        );
+        const lead = bridge ? 0 : 12;
+        camera.lookAt(
+          o.x - lead * Math.sin(bearing),
+          grade(o.x, o.z) + (bridge ? 11 : 3),
+          o.z + lead * Math.cos(bearing),
+        );
+        camera.fov = 49;
+      }
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
     }

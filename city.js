@@ -444,3 +444,29 @@ export function city(scene) {
   waterStreet(scene);
   flush(scene);
 }
+
+// Far canopy stays visible from the bridge. Keep its crossed foliage cards
+// separate from the detailed street trees culled around the vehicle.
+export function canopyStand(scene, points, ground) {
+  const group = new T.Group();
+  const foliage = leaf.clone();
+  foliage.color.setHex(0x96b392);
+  const card = crowns[3];
+  for (let i = 0; i < points.length; i += 3) {
+    const x = points[i],
+      z = points[i + 1],
+      height = points[i + 2];
+    const angle = (i * 2.39996) % Math.PI;
+    const y = ground(x, z) + height * 0.52;
+    const tint = [0x86aa76, 0x587d64, 0x809a64, 0x5c8874, 0x98a77b][i % 5];
+    for (const a of [angle, angle + Math.PI / 2])
+      add(card, foliage, tint, x, y, z, Math.min(24, height * 0.7), height, 1, [
+        0,
+        a,
+        0,
+      ]);
+  }
+  flush(group);
+  for (const mesh of group.children) mesh.userData.pavement = true;
+  scene.add(group);
+}
