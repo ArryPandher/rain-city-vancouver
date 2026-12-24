@@ -91,3 +91,53 @@ export function sidewalkCrowd(paths) {
   }
   return people;
 }
+
+// Stand clear of through traffic. Friends face one another while visitors
+// turn from the clock to their companions at different points in the cycle.
+export function gatheringPlaces() {
+  const groups = [
+    [804.6, -153.4, 805, -154.5],
+    [802.6, -156.3, 801.5, -156.2],
+    [798.7, -140.85, 797.6, -141.25],
+    [824, -149.4, 824.95, -149.15],
+    [346, -568.2, 347.1, -568.4],
+    [337.5, -573, 338.3, -573.9],
+    [353, -549.15, 354.1, -548.9],
+    [380, -553.2, 380.9, -552.4],
+    [407, -542.4, 408.25, -542.7],
+    [463, -518.9, 464.15, -518.8],
+  ];
+  return groups.flatMap(([x, z, X, Z], j) =>
+    [
+      [x, z, X, Z],
+      [X, Z, x, z],
+    ].map(([x, z, tx, tz], k) => {
+      const id = j * 2 + k,
+        phase = id * 2.399;
+      const facing = Math.atan2(tx - x, z - tz);
+      return {
+        minX: x,
+        maxX: x,
+        minZ: z,
+        maxZ: z,
+        x,
+        z,
+        y: -0.008,
+        phase,
+        offset: id,
+        anim: 3 + (id % 3),
+        rate: 0.81 + ((id * 7) % 13) * 0.021,
+        locate(t) {
+          const target =
+            j < 2 ? Math.atan2(806.5 - x, z + 153.1) : facing + 0.35;
+          const angle = target - facing;
+          this.a =
+            facing +
+            Math.atan2(Math.sin(angle), Math.cos(angle)) *
+              (0.5 + 0.5 * Math.tanh(3 * Math.sin(0.62 * t + phase))) +
+            0.045 * Math.sin(t + phase);
+        },
+      };
+    }),
+  );
+}

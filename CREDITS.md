@@ -154,3 +154,8 @@ Poly Haven CC0 materials https://polyhaven.com/ include Tree Small 02 (Rain City
 ## Vancouver street map
 
 © OpenStreetMap contributors. Contains modified OpenStreetMap data, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright. Derived databases vancouver.json and traffic.json are embedded in the offline build. Street, sidewalk, tree and building extracts dated 2026-10-11 and 2026-11-14. Signal locations and turn relations via Overpass, 2026-12-24 UTC.
+
+Contains information licensed under the Open Government Licence – Vancouver.
+[City of Vancouver 2002 elevation contours](https://opendata.vancouver.ca/explore/dataset/elevation-contour-lines-1-metre-contours/) were resampled, interpolated and combined with the OSM shoreline mask in elevation.json. [Licence](https://opendata.vancouver.ca/pages/licence/). Shop locations in storefronts.js are adapted from OpenStreetMap. Building finishes, unit boundaries and pedestrian groups are artistic interpretations.
+
+The [Canadian Society for Civil Engineering bridge history](https://legacy.csce.ca/en/historic-site/lions-gate-bridge/) informed the main span. Architectural references include the [Vancouver Convention Centre](https://assets.vancouverconventioncentre.com/28042026_sustainability_toolkit_final.pdf), [Pan Pacific](https://www.panpacific.com/en/hotels-and-resorts/pp-vancouver/the-hotel.html), [ARC](https://www.fairmont-waterfront.com/dine/arc-restaurant/) and [Water St. Café](https://www.waterstreetcafe.ca/contact).

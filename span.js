@@ -99,6 +99,6 @@ export function portals(scene, mapped = false) {
   for (let X of [-9, 9]) {
     for (let z = 16; z < 586; z += 0.39)
       box(paint, X, 1.08, z, 0.05, 0.79, 0.038);
-    box(trim, X, 1.49, 300, 0.14, 0.095, 574);
+    if (!mapped) box(trim, X, 1.49, 300, 0.14, 0.095, 574);
   }
 }

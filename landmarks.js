@@ -1,3 +1,4 @@
+import { grade } from "./grades.js";
 import { heritage } from "./heritage.js";
 import { launch } from "./launch.js";
 import { hems, terrace } from "./pier.js";
@@ -308,10 +309,20 @@ export async function landmarks(scene, loader, map) {
         if (id === "gastown-steam-clock") return;
         const model = loaded[id] ?? (await loader.loadAsync("/" + id + ".glb"));
         // The library already encodes each landmark's bearing in its vertices.
-        place(scene, model, x, id === "canada-place" ? -0.8 : 0, z, [1, 1, 1]);
+        place(
+          scene,
+          model,
+          x,
+          id === "canada-place" ? 11.1 : grade(x, z) - 0.2,
+          z,
+          [1, 1, 1],
+        );
       }),
     );
-    return clock(scene, timer, ...map.clock);
+    const plaza = new T.Group();
+    plaza.position.y = grade(...map.clock);
+    scene.add(plaza);
+    return clock(plaza, timer, ...map.clock);
   }
   place(scene, pier, -164, -0.8, 106, [0.57, 0.74, 0.57], pi);
   const wind = terrace(scene, maple);

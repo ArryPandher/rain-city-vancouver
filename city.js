@@ -26,8 +26,10 @@ const steel = 0x417e74,
 export function bridge(scene, x) {
   for (let side of [-1, 1]) {
     const X = x + side * 9;
-    box(0x41474b, X, 0.36, 300, 0.38, 0.72, 574, mineral);
-    for (let h of [0.87, 1.12]) box(dark, X, h, 300, 0.13, 0.09, 574);
+    if (!scene.userData.mapped)
+      box(0x41474b, X, 0.36, 300, 0.38, 0.72, 574, mineral);
+    if (!scene.userData.mapped)
+      for (let h of [0.87, 1.12]) box(dark, X, h, 300, 0.13, 0.09, 574);
     for (let z = 15; z < 586; z += 3) box(steel, X, 0.68, z, 0.15, 1.35, 0.15);
     for (let z = 30; z < 586; z += 35) {
       let t = X - side * 3;

@@ -37,7 +37,19 @@ try {
     });
     console.log(name, await p.locator("#objective").textContent());
   };
+  async function hood(name) {
+    await p.keyboard.press("c");
+    await p.keyboard.press("c");
+    await p.keyboard.press("h");
+    await p.waitForSelector("#hud", { state: "hidden" });
+    await p.waitForTimeout(750);
+    await p.screenshot({ path: "views/hood" + name + ".jpg", quality: 95 });
+    await p.keyboard.press("h");
+    await p.keyboard.press("c");
+    await p.waitForSelector("#hud", { state: "visible" });
+  }
   await check("Gastown");
+  await hood("Gastown");
   await p.keyboard.press("m");
   await p.waitForSelector("#big");
   await p.screenshot({ path: "views/map.jpg" });
@@ -63,8 +75,10 @@ try {
   await p.screenshot({ path: "views/DriveMap.jpg", quality: 94 });
   await p.locator('[data-index="1"]').click();
   await check("Canada Place");
+  await hood("CanadaPlace");
   await p.keyboard.press("Numpad1");
   await check("Lions Gate Bridge");
+  await hood("LionsGateBridge");
   await p.keyboard.down("w");
   await p.waitForFunction(
     () => +document.querySelector("#speed").textContent > 34,

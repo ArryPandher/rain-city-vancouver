@@ -1,5 +1,5 @@
 import flow from "./traffic.json" with { type: "json" };
-import { sidewalkCrowd } from "./walkways.js";
+import { sidewalkCrowd, gatheringPlaces } from "./walkways.js";
 import data from "./vancouver.json" with { type: "json" };
 export { data };
 export function network() {
@@ -76,7 +76,7 @@ export function network() {
     return false;
   }
   const starts = [
-    [-943, -4250, "Lions Gate Bridge"],
+    [-1197, -3836, "Lions Gate Bridge"],
     [363, -552, "Canada Place"],
     [831, -141, "Water Street"],
   ].map(([x, z, name], i) => {
@@ -207,16 +207,19 @@ export function network() {
   const lanes = segments.filter((l) => l.len > 40);
   function populate(s) {
     s.traffic = [];
-    const walkers = sidewalkCrowd(data.sidewalks);
+    const walkers = sidewalkCrowd(data.sidewalks).concat(gatheringPlaces());
     for (const [i, l] of lanes.entries()) {
       const span = l.len - 22;
-      for (let j = 0; j < Math.ceil(span / 70); j++) {
+      const count = Math.ceil(
+        span / (l.name === "Lions Gate Bridge" ? 38 : 70),
+      );
+      for (let j = 0; j < count; j++) {
         const dir = l.oneway || (j + i) % 2 ? 1 : -1;
         s.traffic.push({
           line: l,
           origin: l,
           dir,
-          along: 11 + ((span * (j + 0.23 + i * 0.013)) % span),
+          along: 11 + (span * (j + ((0.23 + i * 0.013) % 1))) / count,
           v: 7 + (i % 6),
           a: l.a + (dir < 0 ? Math.PI : 0),
         });

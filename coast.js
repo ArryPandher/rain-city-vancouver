@@ -1,3 +1,4 @@
+import { grade } from "./grades.js";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 export const time = { value: 0 };
@@ -42,8 +43,9 @@ export function coast(scene, env) {
     scene.environmentIntensity = 0.57 - 0.41 * dusk;
     scene.fog.color.copy(sunset).lerp(evening, dusk);
     scene.fog.density = 0.00106 + dusk * 0.00104;
-    sun.position.set(x - 55.2, 41.1, z - 150);
-    sun.target.position.set(x, 0, z);
+    const y = scene.userData.mapped ? grade(o.x, o.z) : 0;
+    sun.position.set(x - 55.2, y + 41.1, z - 150);
+    sun.target.position.set(x, y, z);
   };
   scene.add(sun, fill);
   const sky = new T.Mesh(

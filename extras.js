@@ -115,7 +115,7 @@ export function extras(scene, s) {
         localStorage.setItem("inlet.v1", data);
       } catch {}
     }
-    points.visible = !filming;
+    points.visible = !filming && !s.network;
     if (filming) return;
     let c = s.car;
     for (let i = 1; i < buf.length; i += 3)

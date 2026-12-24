@@ -1,3 +1,4 @@
+import { grade, slope } from "./grades.js";
 import { wardrobe, promenade } from "./promenade.js";
 import { vehicle } from "./fleet.js";
 import { paints } from "./extras.js";
@@ -377,6 +378,16 @@ export function actors(scene, s, model, male, female) {
   walkers.push(...paths);
   return (dt, k) => {
     main.update(s.car, dt, k, s.elapsed);
+    if (s.network) {
+      const c = s.car;
+      main.car.position.y += grade(c.x, c.z);
+      main.car.rotation.set(
+        slope(c.x, c.z, c.a),
+        -c.a,
+        slope(c.x, c.z, c.a + Math.PI / 2),
+        "YXZ",
+      );
+    }
     model.scene
       .getObjectByName("Object_4")
       .material.color.set(paints[s.paint][1]);
@@ -389,7 +400,7 @@ export function actors(scene, s, model, male, female) {
       );
     }
     hero.group.visible = s.foot && !s.firstPerson;
-    if (s.network) s.person.ground = 0.015;
+    if (s.network) s.person.ground = grade(s.person.x, s.person.z) + 0.015;
     if (s.foot)
       hero.update(s.person, dt, s.person.moving ? (s.person.run ? 2 : 1) : 0);
     let o = s.foot ? s.person : s.car;
@@ -421,6 +432,15 @@ export function actors(scene, s, model, male, female) {
         axle.rotation.x = ((t.axis ? t.x : -t.z) * t.dir) / -0.35;
       m.position.set(t.x, 0, t.z);
       m.rotation.y = -t.a;
+      if (s.network) {
+        m.position.y = grade(t.x, t.z);
+        m.rotation.set(
+          slope(t.x, t.z, t.a),
+          -t.a,
+          slope(t.x, t.z, t.a + Math.PI / 2),
+          "YXZ",
+        );
+      }
     });
     if (s.filming && dt === 0) {
       for (const npc of crowd) {
@@ -468,7 +488,9 @@ export function actors(scene, s, model, male, female) {
       npc.walker = w;
       npc.group.visible = true;
       npc.update(w, dt, w.anim ?? 1, s.filming);
-      npc.group.position.y = w.y ?? (w.z > 0 ? 0.106 : 0.15);
+      npc.group.position.y = s.network
+        ? grade(w.x, w.z) + w.y
+        : (w.y ?? (w.z > 0 ? 0.106 : 0.15));
     }
   };
 }

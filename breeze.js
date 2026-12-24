@@ -2,7 +2,7 @@ import * as T from "three";
 import { texture } from "./geometry.js";
 
 // All ten cloth panels share one geometry and a clock. The hoist edge stays fixed.
-export function breeze(scene, deck) {
+export function flagMaterial() {
   const time = { value: 0 };
   const maple = texture(512, 256, (c) => {
     c.fillStyle = "#f9f8ed";
@@ -67,6 +67,10 @@ export function breeze(scene, deck) {
  `,
         );
   };
+  return { time, cloth, material };
+}
+export function breeze(scene, deck) {
+  const { time, cloth, material } = flagMaterial();
   for (let x = -12; x > -121; x -= 12) {
     const flag = new T.Mesh(cloth, material);
     flag.position.set(x - 1.105, 14.34, -3.2);

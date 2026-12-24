@@ -1,13 +1,22 @@
+import { flagMaterial } from "./breeze.js";
+import {
+  tenant,
+  lettering,
+  buildingKind,
+  waterfrontFace,
+} from "./storefronts.js";
+import { grade, deck } from "./grades.js";
+import { liftInstances, liftSteel, relief, pavement } from "./hillside.js";
 import * as T from "three";
 import { data } from "./network.js";
-import { interiors, placards } from "./gastown.js";
+import { interiors } from "./gastown.js";
 import { box, add, matte, lit, rand, flush, sphere } from "./geometry.js";
 import { streetSigns } from "./streetsigns.js";
 import { bridge, tree } from "./city.js";
 import { surface, stone } from "./surfaces.js";
 
 const glass = new T.PlaneGeometry();
-function frontage(net, x, z, X, Z, h) {
+function frontage(used, net, x, z, X, Z, h, kind, base) {
   const dx = X - x,
     dz = Z - z,
     len = Math.hypot(dx, dz);
@@ -15,17 +24,48 @@ function frontage(net, x, z, X, Z, h) {
   const mx = (x + X) / 2,
     mz = (z + Z) / 2,
     l = net.nearest(mx, mz);
-  if (!l || l.d > l.w + 12 || l.d < l.w) return;
+  const harbour =
+    kind && kind !== "Water St. Café" && kind !== "Leckie Building";
+  if (!harbour && (!l || l.d > l.w + 12 || l.d < l.w)) return;
+  if (harbour && len < 5) return;
   const u = dx / len,
     v = dz / len;
-  const dir = (l.x - mx) * -v + (l.z - mz) * u > 0 ? 1 : -1;
+  const dir = harbour ? 1 : (l.x - mx) * -v + (l.z - mz) * u > 0 ? 1 : -1;
   const rot = [0, Math.atan2(-dir * v, dir * u), 0];
   const panel = (c, y, d, w, height, depth, t = 0, m = matte, g = null) => {
     const a = mx + u * t - v * dir * d,
       b = mz + v * t + u * dir * d;
+    y += base;
     if (g) add(g, m, c, a, y, b, w, height, depth, rot);
     else box(c, a, y, b, w, height, depth, m, rot);
   };
+  if (harbour) {
+    waterfrontFace(kind, h, len, panel);
+    return;
+  }
+  const heritage =
+    l.name === "Water Street" ||
+    kind === "Leckie Building" ||
+    kind === "Water St. Café";
+  if (heritage) {
+    const bays = Math.max(1, Math.round(len / 3.55));
+    const trim = kind === "Leckie Building" ? 0x906755 : 0xbf9b7c;
+    for (let k = 0; k <= bays; k++)
+      panel(
+        trim,
+        (h + 3.6) / 2,
+        0.11,
+        0.24,
+        h - 3.6,
+        0.25,
+        (k / bays - 0.5) * len,
+      );
+    for (let k = 0; k < 3; k++)
+      panel(trim, h - 0.34 * k, 0.14, len, 0.18, 0.86 - 0.18 * k);
+    for (let k = 0; k < len; k += 0.54)
+      panel(trim, h - 0.49, 0.32, 0.23, 0.36, 0.39, k - len / 2);
+    for (let y = 3.6; y < h; y += 3.34) panel(trim, y, 0.1, len, 0.14, 0.32);
+  }
   panel(0x86796b, 3.61, 0.1, len, 0.23, 0.42);
   panel(0x958777, h, 0.05, len, 0.28, 0.35);
   const count = Math.max(1, Math.round(len / 10));
@@ -33,6 +73,20 @@ function frontage(net, x, z, X, Z, h) {
   for (let i = 0; i < count; i++) {
     const offset = -len / 2 + (i + 0.5) * w,
       id = Math.floor(rand() * 12);
+    let name =
+      kind === "Water St. Café" && mx > 793 && mz < -135
+        ? "Water St. Café"
+        : tenant(mx + u * offset, mz + v * offset);
+    if (name) {
+      const key = name + ":" + Math.round(Math.atan2(u, v) * 2);
+      if (used.has(key)) name = null;
+      else used.add(key);
+    }
+    const restaurant =
+      name &&
+      /Café|Cafe|Coffee|Sushi|Pizza|Restaurant|Pourhouse|Donuts|Deli/.test(
+        name,
+      );
     panel(
       0xffffff,
       1.62,
@@ -41,10 +95,29 @@ function frontage(net, x, z, X, Z, h) {
       2.63,
       5,
       offset,
-      interiors[id % 2],
+      interiors[restaurant ? 0 : id % 2],
       glass,
     );
-    panel(0xffffff, 3.22, 0.12, w - 0.4, 0.56, 1, offset, placards[id], glass);
+    if (name && !restaurant)
+      panel(
+        0xffffff,
+        3.22,
+        0.12,
+        w - 0.4,
+        0.56,
+        1,
+        offset,
+        lettering(name, restaurant ? "#281c19" : "#192528"),
+        glass,
+      );
+    else panel(0x243032, 3.22, 0.12, w - 0.25, 0.64, 0.23, offset);
+    if (heritage) {
+      panel(0x3b3430, 1.65, 0.13, 0.36, 3.3, 0.44, offset - w * 0.48);
+      panel(0x232425, 2.28, 0.19, w, 0.11, 0.29, offset);
+      panel(0x92765c, 0.29, 0.19, w, 0.18, 0.32, offset);
+      panel(0x333336, 1.4, 0.2, 0.095, 2.23, 0.23, offset - 1.05);
+      panel(0xe5bc74, 1.07, 0.345, 0.05, 0.55, 0.06, offset - 0.22);
+    }
     for (let j = -3; j <= 3; j++)
       panel(
         0x271f1e,
@@ -55,9 +128,37 @@ function frontage(net, x, z, X, Z, h) {
         0.2,
         offset + (w * j) / 6,
       );
-    if (id % 3 === 1 || (l.name === "Water Street" && id % 2 === 0)) {
-      const paint = [0x213d37, 0x762e2a, 0x253246, 0x3b3034][id % 4];
-      panel(paint, 2.84, 0.85, w - 0.25, 0.15, 1.75, offset);
+    if (
+      restaurant ||
+      id % 3 === 1 ||
+      (l.name === "Water Street" && id % 2 === 0)
+    ) {
+      const paint =
+        kind === "Water St. Café"
+          ? 0x171c20
+          : [0x213d37, 0x762e2a, 0x253246, 0x3b3034][id % 4];
+      for (let j = 0; j < 12; j++)
+        panel(
+          paint,
+          3.02 - j * 0.035,
+          0.17 + j * 0.135,
+          w - 0.18,
+          0.092,
+          0.16,
+          offset,
+        );
+      if (restaurant)
+        panel(
+          0xffffff,
+          2.62,
+          1.78,
+          w - 0.25,
+          0.39,
+          1,
+          offset,
+          lettering(name),
+          glass,
+        );
       panel(paint, 2.69, 1.69, w - 0.25, 0.28, 0.09, offset);
       panel(0xffcb88, 2.55, 1.67, w - 0.35, 0.034, 0.06, offset, lit);
     }
@@ -95,21 +196,28 @@ function buildings(scene, net) {
     if (!cells.has(id)) cells.set(id, { m, pos: [], uv: [], color: [] });
     const b = cells.get(id);
     b.color.push(tint.r, tint.g, tint.b);
-    b.pos.push(x, y, z);
+    b.pos.push(x, (y < 0 ? grade(x, z) : base) + y, z);
     b.uv.push(u, v);
   }
-  let cell;
+  const used = new Set();
+  let cell, base;
   for (const [h, p] of data.buildings) {
-    const ring = [];
+    const ring = [],
+      kind = buildingKind(p[0], p[1]);
+    base = 0;
+    for (let i = 0; i < p.length; i += 2)
+      base += (grade(p[i], p[i + 1]) * 2) / p.length;
     cell = 100 * Math.floor(p[0] / 300) + Math.floor(p[1] / 300);
     const type =
-      h > 24
+      kind && kind !== "Water St. Café" && kind !== "Leckie Building"
         ? 0
-        : p[0] > 620 && p[1] < 220
-          ? 1 + Math.floor(rand() * 2)
-          : rand() > 0.55
-            ? 1
-            : 0;
+        : h > 24
+          ? 0
+          : p[0] > 620 && p[1] < 220
+            ? 1 + Math.floor(rand() * 2)
+            : rand() > 0.55
+              ? 1
+              : 0;
     tint.set(
       (type
         ? [0xb98170, 0xefe3d5, 0xdca985, 0xa87664, 0xcebb9b]
@@ -134,10 +242,16 @@ function buildings(scene, net) {
         vertex(m, X, high, Z, u, v);
         vertex(m, x, high, z, 0, v);
       }
-      wall(3, -0.4, 3.65, 3, 3.87);
-      if (x > 160 && x < 1080 && z < 0 && z > -760)
-        frontage(net, x, z, X, Z, h);
-      wall(type, 3.65, h, type ? 19 : 22, type ? 14 : 25.6);
+      wall(3, -3, 3.65, 3, 3.87);
+      if (x > 160 && x < 1170 && z < 0 && z > -760)
+        frontage(used, net, x, z, X, Z, h, kind, base);
+      wall(
+        type,
+        3.65,
+        h,
+        type ? len / Math.max(1, Math.round(len / 16)) : 22,
+        type ? 13.36 : 25.6,
+      );
     }
     for (const f of T.ShapeUtils.triangulateShape(ring, []))
       for (const j of f) vertex(4, ring[j].x, h, ring[j].y, 0, 0);
@@ -163,9 +277,10 @@ export function streetscape(scene, net) {
       "#include <uv_vertex>\n vMapUv=uv*vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz))/6.;",
     ));
   const land = new T.Mesh(
-    new T.PlaneGeometry(11000, 11000),
+    new T.PlaneGeometry(10000, 10000, 650, 650),
     new T.MeshLambertMaterial({ color: 0x78736a }),
   );
+  relief(land);
   land.rotation.x = -Math.PI / 2;
   land.position.y = -0.28;
   scene.add(land);
@@ -190,7 +305,9 @@ export function streetscape(scene, net) {
   stoneRoad.map.wrapT = stoneRoad.map.wrapS = T.RepeatWrapping;
   stoneRoad.onBeforeCompile = road.onBeforeCompile;
   buildings(scene, net);
-  flush(scene);
+  const shops = new T.Group();
+  flush(shops);
+  scene.add(shops);
   const north = new T.Mesh(new T.PlaneGeometry(7000, 1173), water.material);
   north.rotation.x = -Math.PI / 2;
   north.position.set(0, -0.23, -3924);
@@ -202,8 +319,33 @@ export function streetscape(scene, net) {
   flush(steel);
   steel.rotation.y = Math.atan2(span.u, span.v);
   steel.position.set(span.x, 0, span.z);
-  steel.scale.set(1, 1.35, span.len / 574);
-  steel.translateZ(-13 * steel.scale.z);
+  liftSteel(steel);
+  const paving = pavement();
+  for (let t = 2; t < span.len; t += 4) {
+    for (const side of [-1, 1]) {
+      const x = span.x + t * span.u - side * 8.95 * span.v,
+        z = span.z + t * span.v + side * 8.95 * span.u;
+      const angle = Math.atan((deck(t + 2) - deck(t - 2)) / 4);
+      const q = new T.Quaternion().setFromEuler(
+        new T.Euler(angle, -span.a, 0, "YXZ"),
+      );
+      box(0x465055, x, deck(t) + 0.31, z, 0.47, 0.62, 4.08, matte, q);
+      for (const h of [0.9, 1.44])
+        box(0x315d52, x, deck(t) + h, z, 0.11, 0.1, 4.09, matte, q);
+      if (t > 890)
+        for (const j of [-1, 0, 1])
+          box(
+            0x38665f,
+            x + span.u * j,
+            deck(t) + 1,
+            z + span.v * j,
+            0.07,
+            0.9,
+            0.07,
+          );
+    }
+  }
+  flush(scene);
   scene.add(steel);
   const detail = new T.Group();
   scene.add(detail);
@@ -211,10 +353,20 @@ export function streetscape(scene, net) {
     const { x, z, u, v, len, w, a } = l;
     const q = [0, -a, 0];
     function strip(c, d, t, y, width, h, length, m = matte) {
+      if (y < 0.1) return paving.paint(l, c, d, t, y, width, h, length, m);
       box(c, x + u * t - v * d, y, z + v * t + u * d, width, h, length, m, q);
     }
     const heritage = l.name === "Water Street";
-    strip(0xbcb7ac, 0, len / 2, -0.13, 2 * w + 10, 0.23, len + 3, stone);
+    strip(
+      0xbcb7ac,
+      0,
+      len / 2,
+      -0.13,
+      l === span ? 18 : 2 * w + 10,
+      0.23,
+      len + 3,
+      stone,
+    );
     strip(
       0x858382,
       0,
@@ -232,6 +384,7 @@ export function streetscape(scene, net) {
     const q = [0, -a, 0],
       isBridge = l === span;
     function strip(c, d, t, y, width, h, length, m = matte) {
+      if (y < 0.1) return paving.paint(l, c, d, t, y, width, h, length, m);
       box(c, x + u * t - v * d, y, z + v * t + u * d, width, h, length, m, q);
     }
     const from = Math.max(0, l.startTrim || 0),
@@ -347,6 +500,38 @@ export function streetscape(scene, net) {
       }
     }
   }
+  // Jack Poole Plaza and the promenade east of the west building.
+  const plaza = { x: 325, z: -568, u: Math.cos(0.394), v: Math.sin(0.394) };
+  paving.paint(plaza, 0xb9b7ad, -27, 44, -0.045, 44, 0.01, 92, stone);
+  for (let i = 0; i < 16; i++) {
+    const t = 12 + 4.4 * i;
+    const x = plaza.x + t * plaza.u + 5.35 * plaza.v,
+      z = plaza.z + t * plaza.v - 5.35 * plaza.u;
+    box(0x39474c, x, 0.46, z, 0.21, 0.94, 0.21);
+    box(0xdfd8bf, x, 0.81, z, 0.22, 0.075, 0.22);
+    if (i % 3 === 0) {
+      const X = x + 5 * plaza.v,
+        Z = z - 5 * plaza.u;
+      box(0xaaa9a3, X, 0.29, Z, 2.65, 0.64, 2.65, matte, [0, -0.394, 0]);
+      box(0x434b32, X, 0.65, Z, 2.45, 0.11, 2.45, matte, [0, -0.394, 0]);
+      tree(X, Z, 6 + i * 0.11);
+    }
+  }
+  const flags = flagMaterial();
+  for (let i = 0; i < 5; i++) {
+    const x = 334 + i * 4.6,
+      z = -578 + i * 1.94;
+    const flag = new T.Mesh(flags.cloth, flags.material);
+    flag.rotation.y = 1.18;
+    flag.position.set(
+      x + 1.105 * Math.cos(1.18),
+      grade(x, z) + 9.35,
+      z - 1.105 * Math.sin(1.18),
+    );
+    scene.add(flag);
+    box(0xd1d7d8, x, 5, z, 0.104, 10, 0.104);
+  }
+  paving.flush(scene);
   streetSigns(net);
   flush(detail);
   for (let i = 0; i < data.trees.length; i += 2) {
@@ -368,8 +553,10 @@ export function streetscape(scene, net) {
         }
       }
   flush(detail);
+  liftInstances(detail);
   for (const mesh of detail.children) mesh.computeBoundingSphere();
   scene.userData.cullStreetDetail = (o) => {
+    flags.time.value = performance.now() / 1000;
     for (const mesh of detail.children) {
       const b = mesh.boundingSphere;
       mesh.visible =

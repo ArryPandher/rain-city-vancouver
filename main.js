@@ -1,4 +1,5 @@
 import "./assets.js";
+import { grade, slope } from "./grades.js";
 import { network, data } from "./network.js";
 import { streetscape } from "./streetscape.js";
 import { startTake, frameTake, duration } from "./takes.js";
@@ -83,7 +84,10 @@ async function boot() {
   scene.traverse((m) => {
     if (!m.isMesh || m.isReflector || m.material?.isShaderMaterial) return;
     m.receiveShadow = true;
-    m.castShadow = !m.material.transparent && !m.material.isMeshBasicMaterial;
+    m.castShadow =
+      !m.userData.pavement &&
+      !m.material.transparent &&
+      !m.material.isMeshBasicMaterial;
   });
   const renderFrame = optics(renderer, scene, camera);
   let wasPaused = false,
@@ -344,6 +348,12 @@ async function boot() {
       camera.rotation.y = -a;
       camera.rotation.x =
         -elev + (s.foot ? 0.087 : view === 2 ? 0 : view === 0 ? 0.121 : 0.134);
+      if (mapped) {
+        const rise = slope(o.x, o.z, a);
+        camera.position.y +=
+          grade(o.x, o.z) - d * Math.cos(elev) * Math.tan(rise);
+        camera.rotation.x += rise;
+      }
       camera.rotation.z = s.foot ? 0 : -o.steer * speed * 0.001;
       camera.fov +=
         ((s.foot
