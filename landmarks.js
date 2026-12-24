@@ -298,9 +298,19 @@ export async function landmarks(scene, loader, map) {
     ].map((n) => loader.loadAsync("/" + n + ".glb")),
   );
   if (map) {
-    place(scene, pier, 632, -0.8, -618, [0.92, 0.93, 0.92], Math.PI - 1.07);
-    place(scene, centre, 588, 0, -191, [0.87, 1, 0.8], -0.78);
-    place(scene, marine, 204, 0, -499, [1, 1, 1], -0.45);
+    const loaded = {
+      "canada-place": pier,
+      "harbour-centre": centre,
+      "marine-building": marine,
+    };
+    await Promise.all(
+      Object.entries(map.landmarks).map(async ([id, [x, z]]) => {
+        if (id === "gastown-steam-clock") return;
+        const model = loaded[id] ?? (await loader.loadAsync("/" + id + ".glb"));
+        // The library already encodes each landmark's bearing in its vertices.
+        place(scene, model, x, id === "canada-place" ? -0.8 : 0, z, [1, 1, 1]);
+      }),
+    );
     return clock(scene, timer, ...map.clock);
   }
   place(scene, pier, -164, -0.8, 106, [0.57, 0.74, 0.57], pi);

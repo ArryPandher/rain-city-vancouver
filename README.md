@@ -8,10 +8,15 @@ Open **Vancouver.html** for the mapped free-roam version. It starts on Water Str
 
 **Film scenes** opens the original compact courier world, which has the detailed cinematic locations, contracts and camera moves. **Street map** returns to mapped free roam. Switching between worlds reloads the game and resets active runs. Travelling with the numbered buttons stays in the current world.
 
-The street version uses a clipped OpenStreetMap extract with distances in metres east and south of 49.283, -123.12. It includes downtown, the West End, the Stanley Park Causeway and Lions Gate Bridge. Building footprints and roads are simplified. Heights, storefronts, signals, lane widths, the northern water extension and landscaping are approximate. Terrain is flat. Traffic does not enforce one-way restrictions or grade separation. Walking and driving are confined to streets and adjacent sidewalks.
+Press M, then select a destination or click a road to plot a drive. Follow the yellow line and next street indicator. Select Clear on the map to cancel. To drive from Gastown to Canada Place, start at 3 and choose Canada Place inside M. The top row of numbered buttons teleports.
 
-The derived database is checked in as `vancouver.json` under ODbL 1.0. © OpenStreetMap contributors, see [copyright and licence](https://www.openstreetmap.org/copyright). To regenerate from the local OSM source extracts, install Python Shapely 2 and run `python3 scripts/map.py "/path/to/public/data"` with the folder containing the source `vancouver.json` and `vancouver-roads.json`. The app and build do not require Python. Run `npm run streets` after building to exercise both modes in offline Chrome.
+The street version uses OpenStreetMap coordinates in metres east and south of 49.283, -123.12. It covers the downtown peninsula, West End, Stanley Park Causeway and Lions Gate. Road paths retain the vertices in the source extract. Directions and computer drivers use one-way flags and matched turn restrictions. The traffic scenario uses Wednesday at 5 pm local time for time-dependent rules. It omits temporary closures, special vehicle exceptions and complex restrictions involving multiple connecting roads. Signal cycles are simulated. The player can drive against traffic.
 
+Building footprints and heights are simplified. The terrain is flat and grade separation is incomplete. Widths, storefronts, the northern water extension, signal positions and landscaping are approximate. Sidewalk walkers share two base character models. These directions are for the game only.
+
+The derived databases are checked in as `vancouver.json` and `traffic.json` under ODbL 1.0. © OpenStreetMap contributors, see [copyright and licence](https://www.openstreetmap.org/copyright). With Shapely 2 installed, run `python3 scripts/map.py "/path/to/public/data"` on the source folder containing vancouver.json, vancouver-roads.json, vancouver-building-tags.json and vancouver-landmarks.json. Run `python3 scripts/check-streets.py "/path/to/public/data"` to compare the eleven main corridors against the source. The traffic file holds approach restrictions and signal coordinates from the Overpass query in `scripts/traffic.py`. Python is optional for playing, testing and bundling.
+
+Run `npm test` for simulated drives and `npm run streets` after building to test both worlds in offline Chrome.
 
 ## Play
 

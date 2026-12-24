@@ -132,6 +132,17 @@ Canada Place, Marine Building, Harbour Centre and Gastown Steam Clock © 2026 Co
 - https://3d-assets.codriver.io/models/buildings/marine-building-near.glb
 - https://3d-assets.codriver.io/models/buildings/gastown-steam-clock-near.glb
 
+Additional Vancouver street landmarks © 2026 Codriver, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. The renderer adapts materials, placement and lighting. Geographic placement © OpenStreetMap contributors.
+
+- Science World — https://3d-assets.codriver.io/models/buildings/science-world-vancouver-near.glb
+- BC Place — https://3d-assets.codriver.io/models/buildings/bc-place-near.glb
+- Vancouver House — https://3d-assets.codriver.io/models/buildings/vancouver-house-near.glb
+- Fairmont Hotel Vancouver — https://3d-assets.codriver.io/models/buildings/fairmont-hotel-vancouver-near.glb
+- Vancouver Public Library (Library Square) — https://3d-assets.codriver.io/models/buildings/vancouver-public-library-near.glb
+- Rogers Arena — https://3d-assets.codriver.io/models/buildings/rogers-arena-near.glb
+- Vancouver Art Gallery (Robson Square) — https://3d-assets.codriver.io/models/buildings/vancouver-art-gallery-near.glb
+- Waterfront Station — https://3d-assets.codriver.io/models/buildings/waterfront-station-vancouver-near.glb
+
 Photographic textures from Rain City. These retain their respective Creative Commons ShareAlike licenses including the colour and mapping adaptations. Images were cropped, resized, colour balanced and perspective corrected for texture use.
 
 - North shore pan.JPG by Selmo. https://commons.wikimedia.org/wiki/File:North_shore_pan.JPG — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/. Feathered skyline cutout and approximate ridge mask, projected and tinted in the sky shader.
@@ -142,4 +153,4 @@ Poly Haven CC0 materials https://polyhaven.com/ include Tree Small 02 (Rain City
 
 ## Vancouver street map
 
-© OpenStreetMap contributors. Contains modified OpenStreetMap data, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright. The derived database is vancouver.json, also embedded in the offline build. Extracts dated 2026-10-11 and 2026-11-14.
+© OpenStreetMap contributors. Contains modified OpenStreetMap data, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See https://www.openstreetmap.org/copyright. Derived databases vancouver.json and traffic.json are embedded in the offline build. Street, sidewalk, tree and building extracts dated 2026-10-11 and 2026-11-14. Signal locations and turn relations via Overpass, 2026-12-24 UTC.

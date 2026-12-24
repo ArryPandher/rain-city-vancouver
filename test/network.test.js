@@ -40,3 +40,22 @@ test("southbound traffic continues onto the causeway", () => {
   assert.equal(t.line.name, "Stanley Park Causeway");
   assert(t.z > line.z - 5);
 });
+test("sidewalk walkers slow down, wait and turn without teleporting", () => {
+  const crowd = map.populate({ car: { x: 0, z: 0 } });
+  const sample = crowd.filter(
+    (w) => w.minX > 675 && w.maxX < 1050 && w.minZ < 0 && w.maxZ > -200,
+  );
+  assert(sample.length > 10);
+  const animations = new Set();
+  for (const w of sample) {
+    w.locate(0);
+    for (let i = 1; i < 900; i++) {
+      const { x, z, a } = w;
+      w.locate(i / 15);
+      assert(Math.hypot(x - w.x, z - w.z) < 0.42);
+      assert(Math.abs(a - w.a) < 0.9);
+      animations.add(w.anim);
+    }
+  }
+  assert(animations.has(1) && animations.has(3));
+});

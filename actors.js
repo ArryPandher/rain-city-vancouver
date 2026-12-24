@@ -206,7 +206,9 @@ function human(source, color, index) {
     if (m.isMesh && /tshirt|hoodie|jeans/.test(m.material.name)) {
       m.material = m.material.clone();
       m.material.color.set(
-        m.material.name.includes("jeans") ? 0x354356 : color,
+        m.material.name.includes("jeans")
+          ? [0x354356, 0x252d34, 0x675f50, 0x24252c, 0x58667c][(index ?? 0) % 5]
+          : color,
       );
     }
   });
@@ -235,8 +237,8 @@ function human(source, color, index) {
     update(o, dt, anim, filming = false) {
       // Keep faces and cast shadows for close-ups. Contact shadows stay on
       // the pavement at every range, including across the harbour.
-      for (const m of faceParts) m.visible = filming || o.distance < 13;
-      for (const m of opaque) m.castShadow = filming || o.distance < 23;
+      for (const m of faceParts) m.visible = filming || o.distance < 27;
+      for (const m of opaque) m.castShadow = filming || o.distance < 34;
       let sidewalk =
         Math.abs(o.x - Math.round(o.x / 100) * 100) > 9.5 &&
         Math.abs(o.z - Math.round(o.z / 100) * 100) > 9.5 &&
@@ -246,6 +248,7 @@ function human(source, color, index) {
         sidewalk ? 0.15 : o.x < -21 && o.z > 9 && o.z < 19 ? 0.115 : 0.018,
         o.z,
       );
+      if (o.ground !== undefined) group.position.y = o.ground;
       group.rotation.y = pi - o.a;
       if (index !== undefined && (o !== lastWalker || dt === 0)) {
         mixer.stopAllAction();
@@ -257,7 +260,7 @@ function human(source, color, index) {
       }
       if (state !== anim) {
         if (state !== undefined) clips[state].fadeOut(0.16);
-        clips[anim].reset().fadeIn(0.16).play();
+        clips[anim].reset().setEffectiveWeight(1).fadeIn(0.16).play();
         if (o.phase)
           clips[anim].time = o.phase % clips[anim].getClip().duration;
         state = anim;
@@ -338,7 +341,7 @@ export function actors(scene, s, model, male, female) {
     let npc = human(
       i % 2 ? male : female,
       [
-        0xbb5833, 0x1f3446, 0xd7cba9, 0x483745, 0x35584c, 0x857974, 0xe1a531,
+        0xbb5833, 0x1f3446, 0xd7cba9, 0x483745, 0x35584c, 0x857974, 0xb38542,
         0x853441, 0x394252, 0x7397a4, 0x20282f,
       ][i % 11],
       i,
@@ -386,6 +389,7 @@ export function actors(scene, s, model, male, female) {
       );
     }
     hero.group.visible = s.foot && !s.firstPerson;
+    if (s.network) s.person.ground = 0.015;
     if (s.foot)
       hero.update(s.person, dt, s.person.moving ? (s.person.run ? 2 : 1) : 0);
     let o = s.foot ? s.person : s.car;
@@ -424,7 +428,16 @@ export function actors(scene, s, model, male, female) {
         npc.group.visible = false;
       }
     }
-    for (let w of walkers) {
+    const localWalkers = s.network
+      ? walkers.filter(
+          (w) =>
+            o.x > w.minX - 80 &&
+            o.x < w.maxX + 80 &&
+            o.z > w.minZ - 80 &&
+            o.z < w.maxZ + 80,
+        )
+      : walkers;
+    for (let w of localWalkers) {
       if (w.y !== undefined) {
         w.locate?.(s.elapsed);
         w.distance = dist(w, o) + (w.priority || 0);
@@ -436,12 +449,12 @@ export function actors(scene, s, model, male, female) {
       w.a = d < 68 ? pi / 2 : -pi / 2;
       w.distance = dist(w, o) + (s.filming ? 56 : 0);
     }
-    walkers.sort(
+    localWalkers.sort(
       (a, b) =>
         a.distance - b.distance ||
         (a.phase ?? a.offset) - (b.phase ?? b.offset),
     );
-    const nearby = walkers
+    const nearby = localWalkers
       .slice(0, crowd.length)
       .filter((w) => w.distance < 78);
     for (let npc of crowd)

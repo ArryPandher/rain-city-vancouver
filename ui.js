@@ -1,3 +1,4 @@
+import { directions } from "./directions.js";
 import { data } from "./network.js";
 import { caches } from "./extras.js";
 import { path } from "./route.js";
@@ -9,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 function map(canvas, s, o, yaw, g, large = false) {
   const ctx = canvas.getContext("2d"),
     w = canvas.width,
-    scale = large ? w / (s.network ? 5500 : 1580) : s.foot ? 2.6 : 1.27;
+    scale = large ? w / (s.network ? 6350 : 1580) : s.foot ? 2.6 : 1.27;
   ctx.fillStyle = "#184554";
   ctx.fillRect(0, 0, w, w);
   function dot(p, c, r) {
@@ -21,7 +22,7 @@ function map(canvas, s, o, yaw, g, large = false) {
   ctx.save();
   ctx.translate(w / 2, w / 2);
   ctx.scale(scale, scale);
-  if (large) ctx.translate(...(s.network ? [730, 1920] : [0, -100]));
+  if (large) ctx.translate(...(s.network ? [490, 1520] : [0, -100]));
   else {
     ctx.rotate(-yaw);
     ctx.translate(-o.x, -o.z);
@@ -29,10 +30,20 @@ function map(canvas, s, o, yaw, g, large = false) {
   if (s.network) {
     ctx.fillStyle = "#273740";
     ctx.fillRect(-5000, -5500, 10000, 11000);
-    ctx.fillStyle = "#355848";
-    ctx.beginPath();
-    ctx.ellipse(-1770, -2220, 1250, 1050, -0.38, 0, Math.PI * 2);
-    ctx.fill();
+    for (const [kind, points] of data.areas) {
+      if (
+        !large &&
+        (Math.abs(points[0] - o.x) > 380 || Math.abs(points[1] - o.z) > 380) &&
+        points.length < 150
+      )
+        continue;
+      ctx.beginPath();
+      for (let i = 0; i < points.length; i += 2)
+        ctx.lineTo(points[i], points[i + 1]);
+      ctx.fillStyle =
+        kind === "water" ? "#184554" : kind === "beach" ? "#86795f" : "#355848";
+      ctx.fill();
+    }
     ctx.fillStyle = "#184554";
     ctx.fillRect(-5000, -4510, 10000, 1173);
     ctx.beginPath();
@@ -54,6 +65,35 @@ function map(canvas, s, o, yaw, g, large = false) {
     }
     ctx.lineWidth = large ? 13 : 7;
     ctx.stroke();
+    if (!large) {
+      ctx.fillStyle = "#d4e0e3";
+      for (const l of s.network.segments) {
+        if (
+          !l.oneway ||
+          l.len < 35 ||
+          Math.abs(l.x - o.x) > 260 ||
+          Math.abs(l.z - o.z) > 260
+        )
+          continue;
+        ctx.save();
+        ctx.translate(l.x + l.u * l.len * 0.5, l.z + l.v * l.len * 0.5);
+        ctx.rotate(l.a);
+        ctx.beginPath();
+        ctx.moveTo(0, -6);
+        ctx.lineTo(4, 4);
+        ctx.lineTo(-4, 4);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (s.route) {
+      ctx.beginPath();
+      for (const point of s.route.points) ctx.lineTo(...point);
+      ctx.lineWidth = large ? 33 : 5;
+      ctx.strokeStyle = "#ffda62";
+      ctx.stroke();
+      dot(s.route.goal, "#ffda62", large ? 54 : 8);
+    }
     if (large) {
       ctx.fillStyle = "#fff";
       ctx.font = "bold 93px Barlow";
@@ -66,7 +106,10 @@ function map(canvas, s, o, yaw, g, large = false) {
         ["2  CANADA PLACE", 654, -815],
         ["3  GASTOWN", 1250, -248],
         ["WEST GEORGIA", -640, -657],
-        ["N ↑", 1580, -4280],
+        ["WEST END", -1230, -340],
+        ["BC PLACE", 650, 817],
+        ["FALSE CREEK", 100, 1200],
+        ["N ↑", 2180, -4280],
       ]) {
         ctx.strokeText(name, x, z);
         ctx.fillText(name, x, z);
@@ -159,7 +202,54 @@ export function ui(s, scene) {
   );
   if (s.network) {
     const rows = $("pause").querySelectorAll("p");
-    rows[1].textContent = "Street map　 /　 Free roam";
+    const nav = directions(s.network);
+    const destinations = [
+      ...s.network.starts,
+      data.landmarks["bc-place"],
+      data.landmarks["fairmont-hotel-vancouver"],
+    ];
+    rows[1].innerHTML = "Click the map or choose a destination to drive to.";
+    rows[0].innerHTML = [
+      "Lions Gate",
+      "Canada Place",
+      "Gastown",
+      "BC Place",
+      "Fairmont",
+      "Clear",
+    ]
+      .map((label, i) => `<button data-route="${i}">${label}</button>`)
+      .join("");
+    rows[0].id = "destinations";
+    function navigate(point) {
+      const o = s.foot ? s.person : s.car;
+      s.destination = point ? nav.to(...point) : null;
+      s.route = s.destination?.from(o.x, o.z);
+      s.paused = false;
+      tell(
+        s,
+        point
+          ? s.route
+            ? "Route to " + s.route.goal.l.name
+            : "No connected road"
+          : "Route cleared",
+      );
+    }
+    rows[0].onpointerdown = (e) => e.stopPropagation();
+    rows[0].onclick = (e) => {
+      if (e.target.matches("button"))
+        navigate(destinations[+e.target.dataset.route]);
+    };
+    $("big").classList.add("interactive");
+    $("big").onpointerdown = (e) => e.stopPropagation();
+    $("big").onclick = (e) => {
+      const r = $("big").getBoundingClientRect();
+      navigate([
+        ((e.clientX - r.left) / r.width - 0.5) * 6350 - 490,
+        ((e.clientY - r.top) / r.height - 0.5) * 6350 - 1520,
+      ]);
+    };
+    $("task").insertAdjacentHTML("afterend", '<div id="turn"></div>');
+
     rows[9].remove();
     $("pause").insertAdjacentHTML(
       "beforeend",
@@ -207,6 +297,25 @@ export function ui(s, scene) {
         back = s.foot && !pickup;
       if (back) g = s.car;
       let d = dist(o, g);
+      if (s.network) {
+        if (s.destination && (!s.route || s.elapsed >= (s.repath ?? 0))) {
+          s.route = s.destination.from(o.x, o.z);
+          s.repath = s.elapsed + 0.24;
+          if (s.route?.distance < 12) {
+            s.route = s.destination = null;
+            tell(s, "Arrived");
+          }
+        }
+        const turn = s.route?.turn;
+        set(
+          "turn",
+          turn
+            ? turn.arrow + "   " + turn.name + "  ·  " + turn.meters + " m"
+            : s.route
+              ? "Destination  ·  " + Math.round(s.route.distance) + " m"
+              : "",
+        );
+      }
       $("hud").hidden = !!s.hidden && !s.paused;
       $("pause").hidden = !s.paused;
       if (s.paused) map($("big"), s, o, yaw, g, true);
@@ -246,7 +355,16 @@ export function ui(s, scene) {
                     ? "Checkpoint " + (s.stage + 1) + " of " + j.route.length
                     : j.tip),
       );
-      set("balance", "$" + s.cash.toLocaleString());
+      set(
+        "balance",
+        s.network
+          ? s.route
+            ? (s.route.distance / 1000).toFixed(2) + " km"
+            : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][
+                ((Math.round((yaw * 4) / Math.PI) % 8) + 8) % 8
+              ]
+          : "$" + s.cash.toLocaleString(),
+      );
       set(
         "clock",
         active
@@ -255,7 +373,11 @@ export function ui(s, scene) {
               String(Math.floor(s.clock % 60)).padStart(2, "0") +
               "  LEFT"
           : roam
-            ? "Exploring"
+            ? s.network
+              ? s.route
+                ? "To destination"
+                : "M  /  Route"
+              : "Exploring"
             : "Free roam",
       );
       set(

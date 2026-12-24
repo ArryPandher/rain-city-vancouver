@@ -17,11 +17,11 @@ export function wardrobe(root, index) {
     root.getObjectByName(bone).add(m);
     return m;
   };
-  if (index % 3 === 0) {
+  if (index % 6 === 3) {
     attach("head", cap, 0, 0.093, -0.025).scale.set(1, 1.06, 1.17);
     attach("head", brim, 0, 0.098, 0.119);
   }
-  if (index % 4 === 1 || index % 7 === 0) {
+  if (index % 5 === 1 || index % 9 === 0) {
     attach("spine_03", sack, 0, 0.061, -0.198);
     attach("spine_03", pocket, 0, -0.037, -0.297);
     for (const side of [-1, 1])
@@ -33,8 +33,19 @@ export function wardrobe(root, index) {
   );
   root.traverse((m) => {
     if (!m.isMesh) return;
-    if (m.material.name === "Skin" || m.material.name.startsWith("Hair_")) {
+    if (m.material.name.startsWith("Hair_")) {
       m.material = m.material.clone();
+      m.material.color.set(
+        [0x31221c, 0x695440, 0x201916, 0x493020, 0x251f1e, 0x835840, 0x493426][
+          index % 7
+        ],
+      );
+      m.material.roughness = 0.78;
+    }
+    if (m.material.name === "Skin") {
+      m.material = m.material.clone();
+      m.material.roughness = 0.68;
+      m.material.envMapIntensity = 0.48;
       m.material.color.multiply(
         new T.Color(
           [0xffe5ce, 0xfffcf4, 0xbb8c6a, 0xecbb94, 0x9b6953][index % 5],

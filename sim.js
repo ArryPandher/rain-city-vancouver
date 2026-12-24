@@ -325,7 +325,7 @@ export function step(s, k, dt, yaw) {
       const delta = Math.min(0.06, s.elapsed - (s.lastTraffic ?? s.elapsed));
       s.lastTraffic = s.elapsed;
       s.nextTraffic = s.elapsed + 0.025;
-      for (const t of s.traffic) s.network.advance(t, delta, c);
+      for (const t of s.traffic) s.network.advance(t, delta, c, s.elapsed);
     }
     return;
   }

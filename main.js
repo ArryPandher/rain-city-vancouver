@@ -168,6 +168,7 @@ async function boot() {
     }
     if (!visit(s, i)) return;
     if (mapped) {
+      s.destination = s.route = null;
       const [x, z, a] = s.network.starts[i];
       Object.assign(s.car, { x, z, a });
       s.firstPerson = s.foot = false;
@@ -293,6 +294,8 @@ async function boot() {
       effects(dt);
       steam(s.elapsed, s.foot ? s.person : s.car);
       scene.userData.trackSun(s.foot ? s.person : s.car);
+      s.network?.setLights(s.elapsed);
+      scene.userData.cullStreetDetail?.(s.foot ? s.person : s.car);
       update(dt, k);
       let o = s.foot ? s.person : s.car,
         speed = s.foot ? 0 : Math.abs(o.v);

@@ -214,7 +214,7 @@ const crowns = Array.from({ length: 8 }, (_, i) => {
     );
   return g;
 });
-function tree(x, z, h) {
+export function tree(x, z, h) {
   beam(bark, [x, 0, z], [x, h * 0.71, z], 0.29);
   let c = [0xe6faac, 0xe3f1cf, 0xff9f54, 0xf2ffc9][Math.floor(rand() * 4)];
   for (let i = 0; i < 8; i++) {

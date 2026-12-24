@@ -363,3 +363,42 @@ p kbd {
     overflow: auto;
   }
 }
+#big.interactive {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+#destinations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  pointer-events: auto;
+}
+#destinations button {
+  font: 700 14px Barlow;
+  background: #193a48;
+  color: #efffff;
+  border: 1px solid #54808b;
+  padding: 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#destinations button:hover {
+  background: var(--gold);
+  color: #102838;
+}
+#turn:not(:empty) {
+  position: absolute;
+  left: var(--edge);
+  top: calc(5.6vh + 63px);
+  font-weight: 700;
+  font-size: 17px;
+  border-left: 3px solid var(--gold);
+  background: #06111ccd;
+  padding: 7px 12px;
+  white-space: pre;
+}
+@media (max-width: 1160px) {
+  #turn:not(:empty) {
+    top: 22vh;
+  }
+}

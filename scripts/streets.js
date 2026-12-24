@@ -41,6 +41,26 @@ try {
   await p.keyboard.press("m");
   await p.waitForSelector("#big");
   await p.screenshot({ path: "views/map.jpg" });
+  await p.locator('[data-route="1"]').click();
+  await p.waitForFunction(() =>
+    document.querySelector("#turn").textContent.includes("Richards"),
+  );
+  await p.keyboard.press("c");
+  await p.keyboard.press("c");
+  await p.keyboard.down("w");
+  await p.waitForFunction(
+    () => +document.querySelector("#speed").textContent > 58,
+  );
+  await p.screenshot({ path: "views/WaterDrive.jpg", quality: 94 });
+  await p.waitForFunction(
+    () => parseFloat(document.querySelector("#balance").textContent) < 0.85,
+    null,
+    { timeout: 30000 },
+  );
+  await p.keyboard.up("w");
+  await p.keyboard.press("m");
+  await p.waitForSelector("#big");
+  await p.screenshot({ path: "views/DriveMap.jpg", quality: 94 });
   await p.locator('[data-index="1"]').click();
   await check("Canada Place");
   await p.keyboard.press("Numpad1");
